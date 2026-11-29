@@ -4,6 +4,7 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 const productFile = new URL('../src/assets/js/product.js', import.meta.url);
+const productTemplate = new URL('../src/views/pages/product/single.twig', import.meta.url);
 
 function storefront(path) {
   const domNode = () => {
@@ -12,17 +13,19 @@ function storefront(path) {
       classList: {
         add: (...names) => names.forEach((name) => classes.add(name)),
         remove: (...names) => names.forEach((name) => classes.delete(name)),
+        toggle: (name, force) => force ? classes.add(name) : classes.delete(name),
       },
       classes,
       innerHTML: '',
     };
   };
   const price = domNode();
+  const summaryPrice = domNode();
   const unavailable = domNode();
   unavailable.classes.add('hidden');
-  const displayed = [domNode(), domNode()];
-  const beforePrice = domNode();
-  const startingPriceTitle = domNode();
+  const displayed = [domNode(), domNode(), domNode(), domNode()];
+  const beforePrices = [domNode(), domNode()];
+  const startingPriceTitles = [domNode(), domNode()];
   const priceModes = {
     '.price_is_on_sale': domNode(),
     '.starting-or-normal-price': domNode(),
@@ -40,7 +43,13 @@ function storefront(path) {
   const globals = {
     BasePage: class { static initiateWhenReady() {} },
     FormData: class { constructor(form) { this.selection = form.selection; } },
-    document: { querySelector: () => form, querySelectorAll: () => [] },
+    document: {
+      querySelector: () => form,
+      querySelectorAll: (selector) => ({
+        '.price-wrapper': [summaryPrice, price],
+        '.starting-price-title': startingPriceTitles,
+      })[selector] ?? [],
+    },
     app: {
       element: (name) => name === '.price-wrapper' ? price : unavailable,
       onClick() {},
@@ -52,8 +61,7 @@ function storefront(path) {
       },
       productWeight: [],
       totalPrice: displayed,
-      beforePrice: [beforePrice],
-      startingPriceTitle,
+      beforePrice: beforePrices,
     },
     salla: {
       money: String,
@@ -71,10 +79,11 @@ function storefront(path) {
   return {
     requests,
     price,
+    summaryPrice,
     unavailable,
     displayed,
-    beforePrice,
-    startingPriceTitle,
+    beforePrices,
+    startingPriceTitles,
     saleMode: priceModes['.price_is_on_sale'],
     regularMode: priceModes['.starting-or-normal-price'],
     input(selection, valid = true) {
@@ -109,8 +118,9 @@ test('latest response controls both price elements, even if an older price retur
   await latest;
   page.resolve(0, 299);
   await old;
-  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['249', '249']);
+  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['249', '249', '249', '249']);
   assert.equal(page.price.classes.has('hidden'), false);
+  assert.equal(page.summaryPrice.classes.has('hidden'), false);
 });
 
 test('stale failed response cannot hide a newer valid price', async () => {
@@ -145,6 +155,7 @@ test('latest failed response stays closed to an older successful quote', async (
   await old;
   assert.equal(page.price.classes.has('hidden'), true);
   assert.equal(page.unavailable.classes.has('hidden'), false);
+  assert.equal(page.summaryPrice.classes.has('hidden'), true);
 });
 
 test('typing before blur invalidates an outstanding quote and change requests the new price once', async () => {
@@ -155,14 +166,15 @@ test('typing before blur invalidates an outstanding quote and change requests th
   page.resolve(0, 299);
   await old;
   assert.equal(page.price.classes.has('hidden'), true);
-  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['', '']);
+  assert.equal(page.summaryPrice.classes.has('hidden'), true);
+  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['', '', '', '']);
 
   const latest = page.choose('New engraving');
   assert.deepEqual(page.requests.map((r) => r.snapshot.selection), ['Original engraving', 'New engraving']);
   page.resolve(1, 349);
   await latest;
   assert.equal(page.price.classes.has('hidden'), false);
-  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['349', '349']);
+  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['349', '349', '349', '349']);
 });
 
 test('clearing a required text option hides a settled price and ignores failures before blur', async () => {
@@ -189,22 +201,31 @@ test('sale prices render the discount and original price, then switch back to re
   const sale = page.choose('Sale variant');
   page.resolve(0, 249, { regularPrice: 299, hasSalePrice: true });
   await sale;
-  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['249', '249']);
-  assert.equal(page.beforePrice.innerHTML, '299');
+  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['249', '249', '249', '249']);
+  assert.deepEqual(page.beforePrices.map((node) => node.innerHTML), ['299', '299']);
   assert.equal(page.saleMode.classes.has('showed'), true);
   assert.equal(page.saleMode.classes.has('hidden'), false);
   assert.equal(page.regularMode.classes.has('hidden'), true);
-  assert.equal(page.startingPriceTitle.classes.has('hidden'), true);
+  assert.ok(page.startingPriceTitles.every((node) => node.classes.has('hidden')));
   assert.equal(page.price.classes.has('hidden'), false);
 
   const regular = page.choose('Regular variant');
   page.resolve(1, 399);
   await regular;
-  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['399', '399']);
-  assert.equal(page.beforePrice.innerHTML, '399');
+  assert.deepEqual(page.displayed.map((node) => node.innerHTML), ['399', '399', '399', '399']);
+  assert.deepEqual(page.beforePrices.map((node) => node.innerHTML), ['399', '399']);
   assert.equal(page.saleMode.classes.has('hidden'), true);
   assert.equal(page.saleMode.classes.has('showed'), false);
   assert.equal(page.regularMode.classes.has('showed'), true);
   assert.equal(page.regularMode.classes.has('hidden'), false);
   assert.equal(page.price.classes.has('hidden'), false);
+});
+
+test('the product summary binds to the same pricing selectors as the option form', () => {
+  const template = readFileSync(productTemplate, 'utf8');
+  const summary = template.split('data-testid="store-product-price"')[1].split('data-testid="store-product-description"')[0];
+  for (const selector of ['price-wrapper', 'price_is_on_sale', 'starting-or-normal-price', 'before-price', 'starting-price-title']) {
+    assert.match(summary, new RegExp(`\\b${selector}\\b`));
+  }
+  assert.equal((summary.match(/\btotal-price\b/g) ?? []).length, 2);
 });
