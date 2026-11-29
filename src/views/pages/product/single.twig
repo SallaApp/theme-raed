@@ -229,16 +229,16 @@
                     <small class="color-grey">{{ trans('pages.products.tax_included') }}</small>
                 {% endif %}
                 {# Price #}
-                <div data-testid="store-product-price" class="flex whitespace-nowrap gap-4 items-center">
-                  <div class="{{ product.is_on_sale ? '' : 'hidden' }} space-x-2 rtl:space-x-reverse whitespace-nowrap">
-                      <p class="text-red-800 font-bold text-xl inline-block">{{product.sale_price|money}}</p>
-                      <span class="text-gray-500 line-through">{{product.regular_price|money}}</span>
+                <div data-testid="store-product-price" class="price-wrapper flex whitespace-nowrap gap-4 items-center">
+                  <div class="{{ product.is_on_sale ? '' : 'hidden' }} price_is_on_sale space-x-2 rtl:space-x-reverse whitespace-nowrap">
+                      <p class="total-price text-red-800 font-bold text-xl inline-block">{{product.sale_price|money}}</p>
+                      <span class="before-price text-gray-500 line-through">{{product.regular_price|money}}</span>
                   </div>
-                  <div class="gap-4 {{ product.is_on_sale ? 'hidden' : 'flex' }}">
+                  <div class="starting-or-normal-price gap-4 {{ product.is_on_sale ? 'hidden' : 'flex' }}">
                       {% if product.starting_price %} 
-                          <span class="">{{ trans('pages.products.starting_price') }}</span>
+                          <span class="starting-price-title">{{ trans('pages.products.starting_price') }}</span>
                       {% endif %} 
-                          <p class=" font-bold text-xl inline-block"> {{product.starting_price ? product.starting_price|money : product.price|money }}</p>
+                          <p class="total-price font-bold text-xl inline-block">{{product.starting_price ? product.starting_price|money : product.price|money }}</p>
                   </div>
                 </div>
 
