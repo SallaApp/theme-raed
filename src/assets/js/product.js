@@ -10,7 +10,6 @@ class Product extends BasePage {
             totalPrice: '.total-price',
             productWeight: '.product-weight',
             beforePrice: '.before-price',
-            startingPriceTitle: '.starting-price-title',
             productSku: '.product-sku',
             productBarcode: '.product-barcode',
         });
@@ -33,7 +32,7 @@ class Product extends BasePage {
       let requestVersion = 0;
       const invalidatePrice = () => {
         const version = ++requestVersion;
-        app.element('.price-wrapper').classList.add('hidden');
+        this.setPriceVisibility(false);
         app.element('.out-of-stock').classList.add('hidden');
         return version;
       };
@@ -113,8 +112,12 @@ class Product extends BasePage {
         document.querySelectorAll(wrapperSelector).forEach((el) => el.classList.toggle('hidden', !value));
     }
 
+    setPriceVisibility(visible) {
+      document.querySelectorAll('.price-wrapper').forEach(el => el.classList.toggle('hidden', !visible));
+    }
+
     renderPriceUnavailable() {
-      app.element('.price-wrapper').classList.add('hidden');
+      this.setPriceVisibility(false);
       const outOfStock = app.element('.out-of-stock');
       outOfStock.classList.remove('hidden');
       outOfStock.classList.remove('scale-pulse');
@@ -124,12 +127,12 @@ class Product extends BasePage {
 
     renderSelectedPrice(res) {
       app.element('.out-of-stock').classList.add('hidden')
-      app.element('.price-wrapper').classList.remove('hidden')
+      this.setPriceVisibility(true);
 
       let data = res.data,
           is_on_sale = data.has_sale_price && data.regular_price > data.price;
 
-      app.startingPriceTitle?.classList.add('hidden');
+      document.querySelectorAll('.starting-price-title').forEach(el => el.classList.add('hidden'));
 
       app.productWeight.forEach((el) => {el.innerHTML = data.weight || ''});
       app.totalPrice.forEach((el) => {el.innerHTML = salla.money(data.price)});
