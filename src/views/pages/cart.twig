@@ -19,6 +19,7 @@
 | cart.free_shipping_bar.has_free_shipping          | bool                | true when `cart.free_shipping_bar.percent==100`                |
 | cart.free_shipping_bar.percent                    | float               | `0 - 100`                                                      |
 | cart.free_shipping_bar.remaining                  | float               | `830`                                                          |
+| cart.free_shipping_bar.remaining_formatted        | ?string             | Remaining amount formatted in the threshold currency           |
 | cart.items                                        | CartItem[]          |                                                                |
 | cart.options                                      | CartOptions[]       | array of options                                               |
 | cart.items[].id                                   | int                 |                                                                |
@@ -182,9 +183,12 @@
                             <div class="flex-1">
                                 <h4 class="shipping-item font-bold text-sm mb-1.5">{{ trans('pages.cart.free_shipping') }}</h4>
                                 <p class="shipping-item text-sm font- text-gray-500">
-                                        <span id="free-shipping-msg">{{ (is_free
+                                    {% set remaining_formatted = cart.free_shipping_bar.remaining_formatted ?? null %}
+                                    <span id="free-shipping-msg">{{ (is_free
                                             ?trans('pages.cart.has_free_shipping')
-                                            :trans('pages.cart.free_shipping_alert', {'amount': cart.free_shipping_bar.remaining|money}))
+                                            :trans('pages.cart.free_shipping_alert', {'amount': remaining_formatted is not null
+                                                ? '<bdi>' ~ (remaining_formatted|escape) ~ '</bdi>'
+                                                : cart.free_shipping_bar.remaining|money}))
                                             | raw }}</span>
                                     <span class="emoji {{ is_free?'':'hidden' }}" id="free-shipping-applied">🎉</span>
                                 </p>
