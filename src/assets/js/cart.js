@@ -104,14 +104,24 @@ class Cart extends BasePage {
             return;
         }
 
-        let isFree = cartData.free_shipping_bar.has_free_shipping;
+        const bar = cartData.free_shipping_bar;
+        const isFree = bar.has_free_shipping;
         app.toggleElementClassIf(app.freeShippingBar, 'active', 'hidden', () => !isFree)
             .toggleElementClassIf(app.freeShipApplied, 'active', 'hidden', () => isFree);
 
-        app.freeShippingMsg.innerHTML = isFree
-            ? salla.lang.get('pages.cart.has_free_shipping')
-            : salla.lang.get('pages.cart.free_shipping_alert', { amount: salla.money(cartData.free_shipping_bar.remaining) });
-        app.freeShippingBar.children[0].style.width = cartData.free_shipping_bar.percent + '%';
+        if (isFree) {
+            app.freeShippingMsg.innerHTML = salla.lang.get('pages.cart.has_free_shipping');
+        } else if (bar.remaining_formatted != null) {
+            app.freeShippingMsg.innerHTML = salla.lang.get('pages.cart.free_shipping_alert', {
+                amount: '<bdi data-shipping-amount></bdi>',
+            });
+            app.freeShippingMsg.querySelectorAll('[data-shipping-amount]').forEach(amount => {
+                amount.textContent = bar.remaining_formatted;
+            });
+        } else {
+            app.freeShippingMsg.innerHTML = salla.lang.get('pages.cart.free_shipping_alert', { amount: salla.money(bar.remaining) });
+        }
+        app.freeShippingBar.children[0].style.width = bar.percent + '%';
 
     }
 
