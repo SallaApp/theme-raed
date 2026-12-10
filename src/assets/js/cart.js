@@ -1,5 +1,36 @@
 import BasePage from './base-page';
 import {validateProductOptions} from './partials/validate-product-options';
+
+// The cart translations use inline emphasis around the amount. Copy only that
+// formatting, and insert the server's currency label as text.
+function formattedShippingMessage(message, formatted) {
+    const translation = new DOMParser().parseFromString(message, 'text/html');
+    const fragment = document.createDocumentFragment();
+
+    function appendContent(parent, node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            node.textContent.split(':amount').forEach((part, index) => {
+                if (index > 0) {
+                    const amount = document.createElement('bdi');
+                    amount.textContent = formatted;
+                    parent.appendChild(amount);
+                }
+                parent.appendChild(document.createTextNode(part));
+            });
+            return;
+        }
+
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        const target = ['B', 'STRONG', 'EM', 'I', 'BR'].includes(node.tagName)
+            ? parent.appendChild(document.createElement(node.localName))
+            : parent;
+        node.childNodes.forEach(child => appendContent(target, child));
+    }
+
+    translation.body.childNodes.forEach(node => appendContent(fragment, node));
+    return fragment;
+}
+
 class Cart extends BasePage {
     onReady() {
         // keep update the dom base in the events
@@ -109,19 +140,16 @@ class Cart extends BasePage {
         app.toggleElementClassIf(app.freeShippingBar, 'active', 'hidden', () => !isFree)
             .toggleElementClassIf(app.freeShipApplied, 'active', 'hidden', () => isFree);
 
-        if (isFree) {
-            app.freeShippingMsg.innerHTML = salla.lang.get('pages.cart.has_free_shipping');
-        } else if (bar.remaining_formatted != null) {
-            app.freeShippingMsg.innerHTML = salla.lang.get('pages.cart.free_shipping_alert', {
-                amount: '<bdi data-shipping-amount></bdi>',
-            });
-            app.freeShippingMsg.querySelectorAll('[data-shipping-amount]').forEach(amount => {
-                amount.textContent = bar.remaining_formatted;
-            });
-        } else {
-            app.freeShippingMsg.innerHTML = salla.lang.get('pages.cart.free_shipping_alert', { amount: salla.money(bar.remaining) });
-        }
         app.freeShippingBar.children[0].style.width = bar.percent + '%';
+        if (!isFree && bar.remaining_formatted != null) {
+            const message = salla.lang.get('pages.cart.free_shipping_alert');
+            app.freeShippingMsg.replaceChildren(formattedShippingMessage(message, bar.remaining_formatted));
+            return;
+        }
+
+        app.freeShippingMsg.innerHTML = isFree
+            ? salla.lang.get('pages.cart.has_free_shipping')
+            : salla.lang.get('pages.cart.free_shipping_alert', { amount: salla.money(cartData.free_shipping_bar.remaining) });
 
     }
 
