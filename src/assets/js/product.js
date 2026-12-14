@@ -3,6 +3,7 @@ import BasePage from './base-page';
 import Fslightbox from 'fslightbox';
 window.fslightbox = Fslightbox;
 import { zoom } from './partials/image-zoom';
+import { canRefreshPrice } from './partials/price-refresh';
 
 class Product extends BasePage {
     onReady() {
@@ -29,10 +30,7 @@ class Product extends BasePage {
     initProductOptionValidations() {
       document.querySelector('.product-form')?.addEventListener('change', function(){
         // reportValidity() natively focuses/scrolls to the first empty required option mid-edit; read validity instead
-        // file options are only filled after the customer uploads; they must not block the price refresh
-        const isFileOption = el => el.type === 'file' || el.name?.startsWith('hidden-options');
-        const isComplete = Array.from(this.elements).every(el => isFileOption(el) || !el.willValidate || el.validity.valid);
-        isComplete && salla.product.getPrice(new FormData(this));
+        canRefreshPrice(this) && salla.product.getPrice(new FormData(this));
       });
     }
 
