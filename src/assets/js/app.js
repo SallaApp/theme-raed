@@ -2,6 +2,7 @@ import MobileMenu from 'mmenu-light';
 import Swal from 'sweetalert2';
 import Anime from './partials/anime';
 import initTootTip from './partials/tooltip';
+import safeNotifyOptions from './partials/safe-notify';
 import AppHelpers from "./app-helpers";
 
 class App extends AppHelpers {
@@ -128,7 +129,7 @@ isElementLoaded(selector){
         return;
       }
       if (typeof message == 'object') {
-        return Swal.fire(message).then(type);
+        return Swal.fire(safeNotifyOptions(message)).then(type);
       }
 
       return Swal.mixin({
@@ -142,7 +143,7 @@ isElementLoaded(selector){
         }
       }).fire({
         icon: type,
-        title: message,
+        ...safeNotifyOptions(message),
         showCloseButton: true,
         timerProgressBar: true
       })
