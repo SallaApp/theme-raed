@@ -15,6 +15,7 @@ function viewSource(string $path): string
 }
 
 $twig = new Environment(new ArrayLoader([
+    'footer' => viewSource('components/footer/footer'),
     'layouts.master' => viewSource('layouts/master'),
     'product.single' => viewSource('pages/product/single'),
     'pages.partials.product.options' => '',
@@ -23,7 +24,7 @@ $twig = new Environment(new ArrayLoader([
 foreach (['asset', 'cdn', 'money'] as $filter) {
     $twig->addFilter(new TwigFilter($filter, static fn ($value) => $value));
 }
-foreach (['trans', 'pluralize'] as $function) {
+foreach (['trans', 'pluralize', 'link'] as $function) {
     $twig->addFunction(new TwigFunction($function, static fn ($key) => $key));
 }
 
@@ -47,6 +48,7 @@ $settings = new class(json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR)) {
 };
 
 echo $twig->render($argv[2], [
+    'store' => json_decode($argv[3] ?? '{}', true, 512, JSON_THROW_ON_ERROR),
     'theme' => ['settings' => $settings],
     'page' => ['slug' => $argv[2]],
     'product' => ['id' => 1, 'type' => 'product', 'description' => '', 'images' => []],

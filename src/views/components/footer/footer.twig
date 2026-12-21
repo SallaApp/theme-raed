@@ -51,7 +51,9 @@
 			</div>
 
 			<div>
-				<salla-contacts data-testid="store-footer-contacts"></salla-contacts>
+				{% if store.show_footer_contacts is not defined or store.show_footer_contacts %}
+					<salla-contacts data-testid="store-footer-contacts"></salla-contacts>
+				{% endif %}
 
 				<div class="lg:hidden contact-social">
 					<salla-social data-testid="store-footer-social-mobile"></salla-social>
