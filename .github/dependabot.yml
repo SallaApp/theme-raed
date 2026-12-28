@@ -20,3 +20,21 @@ updates:
       - private-npm
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+    versioning-strategy: increase-if-necessary
+    groups:
+      salla-packages:
+        patterns:
+          - "@salla.sa/*"
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+      babel:
+        patterns:
+          - "@babel/*"
+      dev-deps:
+        dependency-type: "development"
