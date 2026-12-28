@@ -10,7 +10,6 @@ class Product extends BasePage {
             totalPrice: '.total-price',
             productWeight: '.product-weight',
             beforePrice: '.before-price',
-            startingPriceTitle: '.starting-price-title',
             productSku: '.product-sku',
             productBarcode: '.product-barcode',
         });
@@ -27,10 +26,32 @@ class Product extends BasePage {
     }
 
     initProductOptionValidations() {
-      document.querySelector('.product-form')?.addEventListener('change', function(){
-        // reportValidity() natively focuses/scrolls to the first empty required option mid-edit; read validity instead
-        const isComplete = Array.from(this.elements).every(el => !el.willValidate || el.validity.valid);
-        isComplete && salla.product.getPrice(new FormData(this));
+      const form = document.querySelector('.product-form');
+      if (!form) return;
+
+      let requestVersion = 0;
+      const invalidatePrice = () => {
+        const version = ++requestVersion;
+        this.setPriceVisibility(false);
+        app.element('.out-of-stock').classList.add('hidden');
+        return version;
+      };
+
+      // Text edits happen before change. Clear stale results now and quote only on change.
+      form.addEventListener('input', invalidatePrice);
+      form.addEventListener('change', async () => {
+        const version = invalidatePrice();
+
+        // Reading validity avoids moving focus to the first unanswered option.
+        const isComplete = Array.from(form.elements).every(el => !el.willValidate || el.validity.valid);
+        if (!isComplete) return;
+
+        try {
+          const response = await salla.product.getPrice(new FormData(form));
+          if (version === requestVersion) this.renderSelectedPrice(response);
+        } catch {
+          if (version === requestVersion) this.renderPriceUnavailable();
+        }
       });
     }
 
@@ -91,41 +112,45 @@ class Product extends BasePage {
         document.querySelectorAll(wrapperSelector).forEach((el) => el.classList.toggle('hidden', !value));
     }
 
-    registerEvents() {
-      salla.event.on('product::price.updated.failed',()=>{
-        app.element('.price-wrapper').classList.add('hidden');
-        const outOfStock = app.element('.out-of-stock');
-        outOfStock.classList.remove('hidden');
-        outOfStock.classList.remove('scale-pulse');
-        void outOfStock.offsetWidth; // trigger reflow
-        outOfStock.classList.add('scale-pulse');
-      })
-      salla.product.event.onPriceUpdated((res) => {
+    setPriceVisibility(visible) {
+      document.querySelectorAll('.price-wrapper').forEach(el => el.classList.toggle('hidden', !visible));
+    }
 
-        app.element('.out-of-stock').classList.add('hidden')
-        app.element('.price-wrapper').classList.remove('hidden')
+    renderPriceUnavailable() {
+      this.setPriceVisibility(false);
+      const outOfStock = app.element('.out-of-stock');
+      outOfStock.classList.remove('hidden');
+      outOfStock.classList.remove('scale-pulse');
+      void outOfStock.offsetWidth; // trigger reflow
+      outOfStock.classList.add('scale-pulse');
+    }
 
-        let data = res.data,
-            is_on_sale = data.has_sale_price && data.regular_price > data.price;
+    renderSelectedPrice(res) {
+      app.element('.out-of-stock').classList.add('hidden')
+      this.setPriceVisibility(true);
 
-        app.startingPriceTitle?.classList.add('hidden');
+      let data = res.data,
+          is_on_sale = data.has_sale_price && data.regular_price > data.price;
 
-        app.productWeight.forEach((el) => {el.innerHTML = data.weight || ''});
-        app.totalPrice.forEach((el) => {el.innerHTML = salla.money(data.price)});
-        app.beforePrice.forEach((el) => {el.innerHTML = salla.money(data.regular_price)});
-        this.updateIdentifier(app.productSku, '.product-sku-wrapper', data.sku);
-        this.updateIdentifier(app.productBarcode, '.product-barcode-wrapper', data.barcode);
+      document.querySelectorAll('.starting-price-title').forEach(el => el.classList.add('hidden'));
 
-        app.toggleClassIf('.price_is_on_sale','showed','hidden', ()=> is_on_sale)
-        app.toggleClassIf('.starting-or-normal-price','hidden','showed', ()=> is_on_sale)
+      app.productWeight.forEach((el) => {el.innerHTML = data.weight || ''});
+      app.totalPrice.forEach((el) => {el.innerHTML = salla.money(data.price)});
+      app.beforePrice.forEach((el) => {el.innerHTML = salla.money(data.regular_price)});
+      this.updateIdentifier(app.productSku, '.product-sku-wrapper', data.sku);
+      this.updateIdentifier(app.productBarcode, '.product-barcode-wrapper', data.barcode);
 
-        document.querySelectorAll('.total-price, .product-weight').forEach(el => {
-          el.classList.remove('scale-pulse');
-          void el.offsetWidth; // trigger reflow
-          el.classList.add('scale-pulse');
-        });
+      app.toggleClassIf('.price_is_on_sale','showed','hidden', ()=> is_on_sale)
+      app.toggleClassIf('.starting-or-normal-price','hidden','showed', ()=> is_on_sale)
+
+      document.querySelectorAll('.total-price, .product-weight').forEach(el => {
+        el.classList.remove('scale-pulse');
+        void el.offsetWidth; // trigger reflow
+        el.classList.add('scale-pulse');
       });
+    }
 
+    registerEvents() {
       app.onClick('#btn-show-more', e => app.all('#more-content', div => {
         e.target.classList.add('is-expanded');
         div.style = `max-height:${div.scrollHeight}px`;
