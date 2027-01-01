@@ -1,42 +1,49 @@
-/*
- * ATTENTION: The "eval" devtool has been used (maybe by default in mode: "development").
- * This devtool is neither made for production nor for readable output files.
- * It uses "eval()" calls to create a separate source file in the browser devtools.
- * If you are trying to read the output file, select a different devtool (https://webpack.js.org/configuration/devtool/)
- * or disable the default devtool with "devtool: false".
- * If you are looking for production-ready output files, see mode: "production" (https://webpack.js.org/configuration/mode/).
- */
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./src/assets/js/base-page.js"
-/*!************************************!*\
-  !*** ./src/assets/js/base-page.js ***!
-  \************************************/
+/***/ 503
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   \"default\": () => (__WEBPACK_DEFAULT_EXPORT__)\n/* harmony export */ });\nclass BasePage {\n  constructor() {}\n  onReady() {\n    //\n  }\n  registerEvents() {\n    //\n  }\n\n  /**\n   * To avoid loading unwanted classes, unless it's wanted page\n   * @param {null|string[]} allowedPages\n   * @return {*}\n   */\n  initiate(allowedPages) {\n    if (allowedPages && !allowedPages.includes(salla.config.get('page.slug'))) {\n      return app.log(`The Class For (${allowedPages.join(',')}) Skipped.`);\n    }\n    this.onReady();\n    this.registerEvents();\n    app.log(`The Class For (${allowedPages?.join(',') || '*'}) Loaded🎉`);\n  }\n}\n\n/**\n * Because we merged multi classes into one file, there is no need to initiate all of them\n */\nBasePage.initiateWhenReady = function (allowedPages = null) {\n  if (window.app?.status === 'ready') {\n    new this().initiate(allowedPages);\n  } else {\n    document.addEventListener('theme::ready', () => new this().initiate(allowedPages));\n  }\n};\n/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (BasePage);\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/base-page.js?\n}");
+class BasePage {
+  constructor() {}
+  onReady() {
+    //
+  }
+  registerEvents() {
+    //
+  }
 
-/***/ },
+  /**
+   * To avoid loading unwanted classes, unless it's wanted page
+   * @param {null|string[]} allowedPages
+   * @return {*}
+   */
+  initiate(allowedPages) {
+    if (allowedPages && !allowedPages.includes(salla.config.get('page.slug'))) {
+      return app.log(`The Class For (${allowedPages.join(',')}) Skipped.`);
+    }
+    this.onReady();
+    this.registerEvents();
+    app.log(`The Class For (${allowedPages?.join(',') || '*'}) Loaded🎉`);
+  }
+}
 
-/***/ "./src/assets/js/brands.js"
-/*!*********************************!*\
-  !*** ./src/assets/js/brands.js ***!
-  \*********************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/**
+ * Because we merged multi classes into one file, there is no need to initiate all of them
+ */
+BasePage.initiateWhenReady = function (allowedPages = null) {
+  if (window.app?.status === 'ready') {
+    new this().initiate(allowedPages);
+  } else {
+    document.addEventListener('theme::ready', () => new this().initiate(allowedPages));
+  }
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (BasePage);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, [
+/* harmony export */   "A", 0, __WEBPACK_DEFAULT_EXPORT__
+/* harmony export */ ]);
 
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony import */ var _base_page__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./base-page */ \"./src/assets/js/base-page.js\");\n\nclass Brands extends _base_page__WEBPACK_IMPORTED_MODULE_0__[\"default\"] {\n  onReady() {\n    // set initial height;\n    const nav = document.querySelector('#brands-nav'),\n      navWrap = document.querySelector('.brands-nav-wrap');\n    navWrap.style.height = nav.clientHeight + 'px';\n    app.onClick('.brands-nav__item', ({\n      target: btn\n    }) => {\n      app.all('.brands-nav__item', el => app.toggleElementClassIf(el, 'is-selected', 'unselected', () => el == btn));\n    });\n    window.addEventListener('scroll', () => {\n      let scrolAtTop = window.pageYOffset \u003c= 200;\n      app.toggleClassIf('#brands-nav', 'is-not-sticky', 'is-sticky', () => scrolAtTop);\n    });\n  }\n}\nBrands.initiateWhenReady(['brands.index']);\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/brands.js?\n}");
-
-/***/ },
-
-/***/ "./src/assets/js/loyalty.js"
-/*!**********************************!*\
-  !*** ./src/assets/js/loyalty.js ***!
-  \**********************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony import */ var _base_page__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./base-page */ \"./src/assets/js/base-page.js\");\n\nclass Loyalty extends _base_page__WEBPACK_IMPORTED_MODULE_0__[\"default\"] {\n  onReady() {\n    let count = app.element(\".count-anime\")?.dataset?.count || 0;\n    new anime.timeline().add({\n      targets: '.loyality-item',\n      opacity: [0, 1],\n      translateX: [20, 0],\n      delay: function (el, i) {\n        return i * 100;\n      }\n    }).add({\n      targets: '.star-anime',\n      opacity: [0, 1],\n      rotate: [50, 0],\n      duration: 4000,\n      delay: function (el, i) {\n        return i * 100;\n      }\n    }, '-=1000').add({\n      targets: `.count-anime`,\n      innerText: [0, count],\n      duration: 2000,\n      easing: \"linear\",\n      round: true,\n      delay: function (el, i) {\n        return i * 150;\n      }\n    }, '-=3700').add({\n      targets: '.btn-anime',\n      opacity: [0, 1],\n      duration: 2000,\n      translateX: [20, 0],\n      delay: function (el, i) {\n        return i * 100;\n      }\n    }, '-=3200');\n  }\n}\nLoyalty.initiateWhenReady(['loyalty']);\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/loyalty.js?\n}");
 
 /***/ }
 
@@ -60,12 +67,6 @@ eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony import */ var _ba
 /******/ 		};
 /******/ 	
 /******/ 		// Execute the module function
-/******/ 		if (!(moduleId in __webpack_modules__)) {
-/******/ 			delete __webpack_module_cache__[moduleId];
-/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
-/******/ 			e.code = 'MODULE_NOT_FOUND';
-/******/ 			throw e;
-/******/ 		}
 /******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
 /******/ 	
 /******/ 		// Return the exports of the module
@@ -76,9 +77,19 @@ eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony import */ var _ba
 /******/ 	/* webpack/runtime/define property getters */
 /******/ 	// define getter/value functions for harmony exports
 /******/ 	__webpack_require__.d = (exports, definition) => {
-/******/ 		for(var key in definition) {
-/******/ 			if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 				Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 		if(Array.isArray(definition)) {
+/******/ 			var i = 0;
+/******/ 			while(i < definition.length) {
+/******/ 				var key = definition[i++];
+/******/ 				var binding = definition[i++];
+/******/ 				var descriptor = { enumerable: true, [binding ? "get" : "value"]: binding || definition[i++] };
+/******/ 				if(!__webpack_require__.o(exports, key)) Object.defineProperty(exports, key, descriptor);
+/******/ 			}
+/******/ 		} else {
+/******/ 			for(var key in definition) {
+/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 				}
 /******/ 			}
 /******/ 		}
 /******/ 	};
@@ -86,17 +97,69 @@ eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony import */ var _ba
 /******/ 	/* webpack/runtime/hasOwnProperty shorthand */
 /******/ 	__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop));
 /******/ 	
-/******/ 	/* webpack/runtime/make namespace object */
-/******/ 	// define __esModule on exports
-/******/ 	__webpack_require__.r = (exports) => (Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } }));
-/******/ 	
 /************************************************************************/
-/******/ 	
-/******/ 	// startup
-/******/ 	// Load entry module and return exports
-/******/ 	// This entry module can't be inlined because the eval devtool is used.
-/******/ 	__webpack_require__("./src/assets/js/loyalty.js");
-/******/ 	let __webpack_exports__ = __webpack_require__("./src/assets/js/brands.js");
-/******/ 	
+let __webpack_exports__ = {};
+/* harmony import */ var loyalty_base_page_WEBPACK_IMPORTED_MODULE_0_ = __webpack_require__(503);
+
+class Loyalty extends loyalty_base_page_WEBPACK_IMPORTED_MODULE_0_/* ["default"] */ .A {
+  onReady() {
+    let count = app.element(".count-anime")?.dataset?.count || 0;
+    new anime.timeline().add({
+      targets: '.loyality-item',
+      opacity: [0, 1],
+      translateX: [20, 0],
+      delay: function (el, i) {
+        return i * 100;
+      }
+    }).add({
+      targets: '.star-anime',
+      opacity: [0, 1],
+      rotate: [50, 0],
+      duration: 4000,
+      delay: function (el, i) {
+        return i * 100;
+      }
+    }, '-=1000').add({
+      targets: `.count-anime`,
+      innerText: [0, count],
+      duration: 2000,
+      easing: "linear",
+      round: true,
+      delay: function (el, i) {
+        return i * 150;
+      }
+    }, '-=3700').add({
+      targets: '.btn-anime',
+      opacity: [0, 1],
+      duration: 2000,
+      translateX: [20, 0],
+      delay: function (el, i) {
+        return i * 100;
+      }
+    }, '-=3200');
+  }
+}
+Loyalty.initiateWhenReady(['loyalty']);
+;
+/* harmony import */ var _base_page__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(503);
+
+class Brands extends _base_page__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A {
+  onReady() {
+    // set initial height;
+    const nav = document.querySelector('#brands-nav'),
+      navWrap = document.querySelector('.brands-nav-wrap');
+    navWrap.style.height = nav.clientHeight + 'px';
+    app.onClick('.brands-nav__item', ({
+      target: btn
+    }) => {
+      app.all('.brands-nav__item', el => app.toggleElementClassIf(el, 'is-selected', 'unselected', () => el == btn));
+    });
+    window.addEventListener('scroll', () => {
+      let scrolAtTop = window.pageYOffset <= 200;
+      app.toggleClassIf('#brands-nav', 'is-not-sticky', 'is-sticky', () => scrolAtTop);
+    });
+  }
+}
+Brands.initiateWhenReady(['brands.index']);
 /******/ })()
 ;

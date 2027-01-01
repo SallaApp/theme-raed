@@ -1,32 +1,266 @@
-/*
- * ATTENTION: The "eval" devtool has been used (maybe by default in mode: "development").
- * This devtool is neither made for production nor for readable output files.
- * It uses "eval()" calls to create a separate source file in the browser devtools.
- * If you are trying to read the output file, select a different devtool (https://webpack.js.org/configuration/devtool/)
- * or disable the default devtool with "devtool: false".
- * If you are looking for production-ready output files, see mode: "production" (https://webpack.js.org/configuration/mode/).
- */
 /******/ (() => { // webpackBootstrap
-/******/ 	var __webpack_modules__ = ({
+class NavigationMenu extends HTMLElement {
+  connectedCallback() {
+    // Seed a skeleton placeholder shown until the menu data is fetched
+    // and render() replaces this innerHTML with the real menu.
+    this.innerHTML = `
+            <div class="main-menu-skel" aria-hidden="true">
+                <span class="header-skel-item header-skel-item--menu" style="width:80px"></span>
+                <span class="header-skel-item header-skel-item--menu" style="width:60px"></span>
+                <span class="header-skel-item header-skel-item--menu" style="width:90px"></span>
+                <span class="header-skel-item header-skel-item--menu" style="width:70px"></span>
+                <span class="header-skel-item header-skel-item--menu" style="width:80px"></span>
+            </div>`;
+    salla.onReady().then(() => salla.lang.onLoaded()).then(() => {
+      this.menus = [];
+      this.displayAllText = salla.lang.get('blocks.home.display_all');
+      this.moreText = salla.lang.get('common.titles.more');
+      this.visibleMenus = [];
+      this.overflowMenus = [];
+      return salla.api.component.getMenus().then(({
+        data
+      }) => {
+        this.menus = data;
+        return this.render();
+      }).then(() => {
+        this.initializeResponsiveMenu();
+      }).catch(error => salla.logger.error('salla-menu::Error fetching menus', error));
+    });
+  }
 
-/***/ "./src/assets/js/partials/main-menu.js"
-/*!*********************************************!*\
-  !*** ./src/assets/js/partials/main-menu.js ***!
-  \*********************************************/
-() {
+  /** 
+  * Check if the menu has children
+  * @param {Object} menu
+  * @returns {Boolean}
+  */
+  hasChildren(menu) {
+    return menu?.children?.length > 0;
+  }
 
-eval("{class NavigationMenu extends HTMLElement {\n  connectedCallback() {\n    // Seed a skeleton placeholder shown until the menu data is fetched\n    // and render() replaces this innerHTML with the real menu.\n    this.innerHTML = `\n            \u003cdiv class=\"main-menu-skel\" aria-hidden=\"true\">\n                \u003cspan class=\"header-skel-item header-skel-item--menu\" style=\"width:80px\">\u003c/span>\n                \u003cspan class=\"header-skel-item header-skel-item--menu\" style=\"width:60px\">\u003c/span>\n                \u003cspan class=\"header-skel-item header-skel-item--menu\" style=\"width:90px\">\u003c/span>\n                \u003cspan class=\"header-skel-item header-skel-item--menu\" style=\"width:70px\">\u003c/span>\n                \u003cspan class=\"header-skel-item header-skel-item--menu\" style=\"width:80px\">\u003c/span>\n            \u003c/div>`;\n    salla.onReady().then(() => salla.lang.onLoaded()).then(() => {\n      this.menus = [];\n      this.displayAllText = salla.lang.get('blocks.home.display_all');\n      this.moreText = salla.lang.get('common.titles.more');\n      this.visibleMenus = [];\n      this.overflowMenus = [];\n      return salla.api.component.getMenus().then(({\n        data\n      }) => {\n        this.menus = data;\n        return this.render();\n      }).then(() => {\n        this.initializeResponsiveMenu();\n      }).catch(error => salla.logger.error('salla-menu::Error fetching menus', error));\n    });\n  }\n\n  /** \n  * Check if the menu has children\n  * @param {Object} menu\n  * @returns {Boolean}\n  */\n  hasChildren(menu) {\n    return menu?.children?.length > 0;\n  }\n\n  /**\n  * Check if the menu has products\n  * @param {Object} menu\n  * @returns {Boolean}\n  */\n  hasProducts(menu) {\n    return menu?.products?.length > 0;\n  }\n\n  /**\n  * Get the classes for desktop menu\n  * @param {Object} menu\n  * @param {Boolean} isRootMenu\n  * @returns {String}\n  */\n  getDesktopClasses(menu, isRootMenu) {\n    return `!hidden lg:!block ${isRootMenu ? 'root-level lg:!inline-block' : 'relative'} ${menu.products ? ' mega-menu' : ''}\n        ${this.hasChildren(menu) ? ' has-children' : ''}`;\n  }\n\n  /**\n  * Get the mobile menu\n  * @param {Object} menu\n  * @param {String} displayAllText\n  * @returns {String}\n  */\n  getMobileMenu(menu, displayAllText) {\n    const menuImage = menu.image ? `\u003cimg src=\"${menu.image}\" class=\"rounded-full\" width=\"48\" height=\"48\" alt=\"${menu.title}\" />` : '';\n    return `\n        \u003cli class=\"lg:hidden text-sm font-bold\" ${menu.attrs}>\n            ${!this.hasChildren(menu) ? `\n                \u003ca href=\"${menu.url}\" aria-label=\"${menu.title || 'category'}\" class=\"text-gray-500 ${menu.image ? '!py-3' : ''}\" ${menu.link_attrs}>\n                    ${menuImage}\n                    \u003cspan>${menu.title || ''}\u003c/span>\n                \u003c/a>` : `\n                \u003cspan class=\"${menu.image ? '!py-3' : ''}\">\n                    ${menuImage}\n                    ${menu.title}\n                \u003c/span>\n                \u003cul>\n                    \u003cli class=\"text-sm font-bold\">\n                        \u003ca href=\"${menu.url}\" class=\"text-gray-500\">${displayAllText}\u003c/a>\n                    \u003c/li>\n                    ${menu.children.map(subMenu => this.getMobileMenu(subMenu, displayAllText)).join('')}\n                \u003c/ul>\n            `}\n        \u003c/li>`;\n  }\n\n  /**\n  * Get the desktop menu\n  * @param {Object} menu\n  * @param {Boolean} isRootMenu\n  * @param {String} additionalClasses\n  * @returns {String}\n  */\n  getDesktopMenu(menu, isRootMenu, additionalClasses = '') {\n    return `\n        \u003cli class=\"${this.getDesktopClasses(menu, isRootMenu)} ${additionalClasses}\" ${menu.attrs} data-menu-item>\n            \u003ca href=\"${menu.url}\" aria-label=\"${menu.title || 'category'}\" ${menu.link_attrs}>\n                \u003cspan>${menu.title}\u003c/span>\n            \u003c/a>\n            ${this.hasChildren(menu) ? `\n                \u003cdiv class=\"sub-menu ${this.hasProducts(menu) ? 'w-full left-0 flex' : 'w-56'}\">\n                    \u003cul class=\"${this.hasProducts(menu) ? 'w-56 shrink-0 m-8 rtl:ml-0 ltr:mr-0' : ''}\">\n                        ${menu.children.map(subMenu => this.getDesktopMenu(subMenu, false)).join('\\n')}\n                    \u003c/ul>\n                    ${this.hasProducts(menu) ? `\n                    \u003csalla-products-list\n                    source=\"selected\"\n                    shadow-on-hover\n                    source-value=\"[${menu.products}]\" />` : ''}\n                \u003c/div>` : ''}\n        \u003c/li>`;\n  }\n\n  /**\n  * Get the menus\n  * @returns {String}\n  */\n  getMenus() {\n    return this.menus.map(menu => `\n            ${this.getMobileMenu(menu, this.displayAllText)}\n            ${this.getDesktopMenu(menu, true)}\n        `).join('\\n');\n  }\n\n  /**\n  * Create More dropdown menu\n  * @returns {String}\n  */\n  createMoreDropdown() {\n    if (this.overflowMenus.length === 0) return '';\n    return `\n        \u003cli class=\"!hidden lg:!block root-level lg:!inline-block has-children relative\" id=\"more-menu-dropdown\">\n            \u003ca href=\"#\" aria-label=\"${this.moreText}\">\n                \u003cspan>${this.moreText}\u003c/span>\n            \u003c/a>\n            \u003cdiv class=\"sub-menu w-56\">\n                \u003cul>\n                    ${this.overflowMenus.map(menu => this.getDesktopMenu(menu, false)).join('\\n')}\n                \u003c/ul>\n            \u003c/div>\n        \u003c/li>`;\n  }\n\n  /*\n  * Initialize responsive menu functionality\n  */\n  initializeResponsiveMenu() {\n    if (window.innerWidth \u003c 1024) return; // Only for desktop\n\n    const mainMenu = this.querySelector('.main-menu');\n    if (!mainMenu) return;\n\n    // Check if more menu is enabled from global window variable set in master.twig\n    const isMoreMenuEnabled = window.enable_more_menu;\n    if (!isMoreMenuEnabled) {\n      // If disabled, keep the menu behavior as original (no More dropdown / overflow handling)\n      return;\n    }\n    this.checkMenuOverflow();\n\n    // Re-check on window resize\n    const resizeHandler = this.debounce(() => {\n      this.checkMenuOverflow();\n    }, 250);\n    window.addEventListener('resize', resizeHandler);\n  }\n\n  /**\n  * Check if menu items overflow and move them to More dropdown\n  */\n  checkMenuOverflow() {\n    const mainMenu = this.querySelector('.main-menu');\n    if (!mainMenu) return;\n    const container = mainMenu.closest('.container');\n    if (!container) return;\n\n    // Reset menus\n    this.visibleMenus = [...this.menus];\n    this.overflowMenus = [];\n\n    // Remove existing more dropdown\n    const existingMore = mainMenu.querySelector('#more-menu-dropdown');\n    if (existingMore) {\n      existingMore.remove();\n    }\n\n    // Show all menu items first\n    const menuItems = mainMenu.querySelectorAll('.root-level[data-menu-item]');\n    menuItems.forEach(item => {\n      item.style.display = '';\n    });\n\n    // Calculate available width\n    const containerWidth = container.offsetWidth;\n    const otherElements = container.querySelector('.flex').children;\n    let usedWidth = 0;\n\n    // Calculate width used by logo and other elements\n    Array.from(otherElements).forEach(element => {\n      if (!element.contains(mainMenu)) {\n        usedWidth += element.offsetWidth;\n      }\n    });\n    const availableWidth = containerWidth - usedWidth - 300; // 300px buffer for More dropdown\n    let currentWidth = 0;\n    let visibleCount = 0;\n\n    // Check each menu item\n    menuItems.forEach((item, index) => {\n      const itemWidth = item.offsetWidth;\n      if (currentWidth + itemWidth \u003c= availableWidth && index \u003c this.menus.length) {\n        currentWidth += itemWidth;\n        visibleCount++;\n      } else {\n        // Hide overflow items\n        item.style.setProperty('display', 'none', 'important');\n        if (index \u003c this.menus.length) {\n          this.overflowMenus.push(this.menus[index]);\n        }\n      }\n    });\n\n    // Update visible menus\n    this.visibleMenus = this.menus.slice(0, visibleCount);\n\n    // Add More dropdown if needed\n    if (this.overflowMenus.length > 0) {\n      mainMenu.insertAdjacentHTML('beforeend', this.createMoreDropdown());\n    }\n  }\n\n  /**\n  * Debounce function to limit resize event calls\n  * @param {Function} func\n  * @param {Number} wait\n  * @returns {Function}\n  */\n  debounce(func, wait) {\n    let timeout;\n    return function executedFunction(...args) {\n      const later = () => {\n        clearTimeout(timeout);\n        func(...args);\n      };\n      clearTimeout(timeout);\n      timeout = setTimeout(later, wait);\n    };\n  }\n\n  /**\n  * Render the header menu\n  */\n  render() {\n    this.innerHTML = `\n        \u003cnav id=\"mobile-menu\" class=\"mobile-menu\">\n            \u003cul class=\"main-menu\">${this.getMenus()}\u003c/ul>\n            \u003cbutton class=\"btn--close close-mobile-menu sicon-cancel lg:hidden\">\u003c/button>\n        \u003c/nav>\n        \u003cbutton class=\"btn--close-sm close-mobile-menu sicon-cancel hidden\">\u003c/button>`;\n  }\n}\ncustomElements.define('custom-main-menu', NavigationMenu);\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/partials/main-menu.js?\n}");
+  /**
+  * Check if the menu has products
+  * @param {Object} menu
+  * @returns {Boolean}
+  */
+  hasProducts(menu) {
+    return menu?.products?.length > 0;
+  }
 
-/***/ }
+  /**
+  * Get the classes for desktop menu
+  * @param {Object} menu
+  * @param {Boolean} isRootMenu
+  * @returns {String}
+  */
+  getDesktopClasses(menu, isRootMenu) {
+    return `!hidden lg:!block ${isRootMenu ? 'root-level lg:!inline-block' : 'relative'} ${menu.products ? ' mega-menu' : ''}
+        ${this.hasChildren(menu) ? ' has-children' : ''}`;
+  }
 
-/******/ 	});
-/************************************************************************/
-/******/ 	
-/******/ 	// startup
-/******/ 	// Load entry module and return exports
-/******/ 	// This entry module can't be inlined because the eval devtool is used.
-/******/ 	let __webpack_exports__ = {};
-/******/ 	__webpack_modules__["./src/assets/js/partials/main-menu.js"]();
-/******/ 	
+  /**
+  * Get the mobile menu
+  * @param {Object} menu
+  * @param {String} displayAllText
+  * @returns {String}
+  */
+  getMobileMenu(menu, displayAllText) {
+    const menuImage = menu.image ? `<img src="${menu.image}" class="rounded-full" width="48" height="48" alt="${menu.title}" />` : '';
+    return `
+        <li class="lg:hidden text-sm font-bold" ${menu.attrs}>
+            ${!this.hasChildren(menu) ? `
+                <a href="${menu.url}" aria-label="${menu.title || 'category'}" class="text-gray-500 ${menu.image ? '!py-3' : ''}" ${menu.link_attrs}>
+                    ${menuImage}
+                    <span>${menu.title || ''}</span>
+                </a>` : `
+                <span class="${menu.image ? '!py-3' : ''}">
+                    ${menuImage}
+                    ${menu.title}
+                </span>
+                <ul>
+                    <li class="text-sm font-bold">
+                        <a href="${menu.url}" class="text-gray-500">${displayAllText}</a>
+                    </li>
+                    ${menu.children.map(subMenu => this.getMobileMenu(subMenu, displayAllText)).join('')}
+                </ul>
+            `}
+        </li>`;
+  }
+
+  /**
+  * Get the desktop menu
+  * @param {Object} menu
+  * @param {Boolean} isRootMenu
+  * @param {String} additionalClasses
+  * @returns {String}
+  */
+  getDesktopMenu(menu, isRootMenu, additionalClasses = '') {
+    return `
+        <li class="${this.getDesktopClasses(menu, isRootMenu)} ${additionalClasses}" ${menu.attrs} data-menu-item>
+            <a href="${menu.url}" aria-label="${menu.title || 'category'}" ${menu.link_attrs}>
+                <span>${menu.title}</span>
+            </a>
+            ${this.hasChildren(menu) ? `
+                <div class="sub-menu ${this.hasProducts(menu) ? 'w-full left-0 flex' : 'w-56'}">
+                    <ul class="${this.hasProducts(menu) ? 'w-56 shrink-0 m-8 rtl:ml-0 ltr:mr-0' : ''}">
+                        ${menu.children.map(subMenu => this.getDesktopMenu(subMenu, false)).join('\n')}
+                    </ul>
+                    ${this.hasProducts(menu) ? `
+                    <salla-products-list
+                    source="selected"
+                    shadow-on-hover
+                    source-value="[${menu.products}]" />` : ''}
+                </div>` : ''}
+        </li>`;
+  }
+
+  /**
+  * Get the menus
+  * @returns {String}
+  */
+  getMenus() {
+    return this.menus.map(menu => `
+            ${this.getMobileMenu(menu, this.displayAllText)}
+            ${this.getDesktopMenu(menu, true)}
+        `).join('\n');
+  }
+
+  /**
+  * Create More dropdown menu
+  * @returns {String}
+  */
+  createMoreDropdown() {
+    if (this.overflowMenus.length === 0) return '';
+    return `
+        <li class="!hidden lg:!block root-level lg:!inline-block has-children relative" id="more-menu-dropdown">
+            <a href="#" aria-label="${this.moreText}">
+                <span>${this.moreText}</span>
+            </a>
+            <div class="sub-menu w-56">
+                <ul>
+                    ${this.overflowMenus.map(menu => this.getDesktopMenu(menu, false)).join('\n')}
+                </ul>
+            </div>
+        </li>`;
+  }
+
+  /*
+  * Initialize responsive menu functionality
+  */
+  initializeResponsiveMenu() {
+    if (window.innerWidth < 1024) return; // Only for desktop
+
+    const mainMenu = this.querySelector('.main-menu');
+    if (!mainMenu) return;
+
+    // Check if more menu is enabled from global window variable set in master.twig
+    const isMoreMenuEnabled = window.enable_more_menu;
+    if (!isMoreMenuEnabled) {
+      // If disabled, keep the menu behavior as original (no More dropdown / overflow handling)
+      return;
+    }
+    this.checkMenuOverflow();
+
+    // Re-check on window resize
+    const resizeHandler = this.debounce(() => {
+      this.checkMenuOverflow();
+    }, 250);
+    window.addEventListener('resize', resizeHandler);
+  }
+
+  /**
+  * Check if menu items overflow and move them to More dropdown
+  */
+  checkMenuOverflow() {
+    const mainMenu = this.querySelector('.main-menu');
+    if (!mainMenu) return;
+    const container = mainMenu.closest('.container');
+    if (!container) return;
+
+    // Reset menus
+    this.visibleMenus = [...this.menus];
+    this.overflowMenus = [];
+
+    // Remove existing more dropdown
+    const existingMore = mainMenu.querySelector('#more-menu-dropdown');
+    if (existingMore) {
+      existingMore.remove();
+    }
+
+    // Show all menu items first
+    const menuItems = mainMenu.querySelectorAll('.root-level[data-menu-item]');
+    menuItems.forEach(item => {
+      item.style.display = '';
+    });
+
+    // Calculate available width
+    const containerWidth = container.offsetWidth;
+    const otherElements = container.querySelector('.flex').children;
+    let usedWidth = 0;
+
+    // Calculate width used by logo and other elements
+    Array.from(otherElements).forEach(element => {
+      if (!element.contains(mainMenu)) {
+        usedWidth += element.offsetWidth;
+      }
+    });
+    const availableWidth = containerWidth - usedWidth - 300; // 300px buffer for More dropdown
+    let currentWidth = 0;
+    let visibleCount = 0;
+
+    // Check each menu item
+    menuItems.forEach((item, index) => {
+      const itemWidth = item.offsetWidth;
+      if (currentWidth + itemWidth <= availableWidth && index < this.menus.length) {
+        currentWidth += itemWidth;
+        visibleCount++;
+      } else {
+        // Hide overflow items
+        item.style.setProperty('display', 'none', 'important');
+        if (index < this.menus.length) {
+          this.overflowMenus.push(this.menus[index]);
+        }
+      }
+    });
+
+    // Update visible menus
+    this.visibleMenus = this.menus.slice(0, visibleCount);
+
+    // Add More dropdown if needed
+    if (this.overflowMenus.length > 0) {
+      mainMenu.insertAdjacentHTML('beforeend', this.createMoreDropdown());
+    }
+  }
+
+  /**
+  * Debounce function to limit resize event calls
+  * @param {Function} func
+  * @param {Number} wait
+  * @returns {Function}
+  */
+  debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+
+  /**
+  * Render the header menu
+  */
+  render() {
+    this.innerHTML = `
+        <nav id="mobile-menu" class="mobile-menu">
+            <ul class="main-menu">${this.getMenus()}</ul>
+            <button class="btn--close close-mobile-menu sicon-cancel lg:hidden"></button>
+        </nav>
+        <button class="btn--close-sm close-mobile-menu sicon-cancel hidden"></button>`;
+  }
+}
+customElements.define('custom-main-menu', NavigationMenu);
 /******/ })()
 ;

@@ -1,3 +1,4 @@
+/* eslint-env node */
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 const MinimizerPlugin = require("minimizer-webpack-plugin");
@@ -67,7 +68,7 @@ module.exports = {
         minimizer: [
             // webpack >=5.114's default JS minimizer extracts license comments into public/*.LICENSE.txt;
             // declared explicitly only to keep them in-bundle as every previous release did
-            new MinimizerPlugin({ test: /[cm]?js(\?.*)?$/i, extractComments: false }),
+            new MinimizerPlugin({ test: '\\.m?js(\\?.*)?$', extractComments: false }),
             new CssMinimizerPlugin(),
         ],
     },

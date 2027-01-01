@@ -1,141 +1,369 @@
-/*
- * ATTENTION: The "eval" devtool has been used (maybe by default in mode: "development").
- * This devtool is neither made for production nor for readable output files.
- * It uses "eval()" calls to create a separate source file in the browser devtools.
- * If you are trying to read the output file, select a different devtool (https://webpack.js.org/configuration/devtool/)
- * or disable the default devtool with "devtool: false".
- * If you are looking for production-ready output files, see mode: "production" (https://webpack.js.org/configuration/mode/).
- */
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./src/assets/js/base-page.js"
-/*!************************************!*\
-  !*** ./src/assets/js/base-page.js ***!
-  \************************************/
+/***/ 503
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   \"default\": () => (__WEBPACK_DEFAULT_EXPORT__)\n/* harmony export */ });\nclass BasePage {\n  constructor() {}\n  onReady() {\n    //\n  }\n  registerEvents() {\n    //\n  }\n\n  /**\n   * To avoid loading unwanted classes, unless it's wanted page\n   * @param {null|string[]} allowedPages\n   * @return {*}\n   */\n  initiate(allowedPages) {\n    if (allowedPages && !allowedPages.includes(salla.config.get('page.slug'))) {\n      return app.log(`The Class For (${allowedPages.join(',')}) Skipped.`);\n    }\n    this.onReady();\n    this.registerEvents();\n    app.log(`The Class For (${allowedPages?.join(',') || '*'}) Loaded🎉`);\n  }\n}\n\n/**\n * Because we merged multi classes into one file, there is no need to initiate all of them\n */\nBasePage.initiateWhenReady = function (allowedPages = null) {\n  if (window.app?.status === 'ready') {\n    new this().initiate(allowedPages);\n  } else {\n    document.addEventListener('theme::ready', () => new this().initiate(allowedPages));\n  }\n};\n/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (BasePage);\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/base-page.js?\n}");
+class BasePage {
+  constructor() {}
+  onReady() {
+    //
+  }
+  registerEvents() {
+    //
+  }
+
+  /**
+   * To avoid loading unwanted classes, unless it's wanted page
+   * @param {null|string[]} allowedPages
+   * @return {*}
+   */
+  initiate(allowedPages) {
+    if (allowedPages && !allowedPages.includes(salla.config.get('page.slug'))) {
+      return app.log(`The Class For (${allowedPages.join(',')}) Skipped.`);
+    }
+    this.onReady();
+    this.registerEvents();
+    app.log(`The Class For (${allowedPages?.join(',') || '*'}) Loaded🎉`);
+  }
+}
+
+/**
+ * Because we merged multi classes into one file, there is no need to initiate all of them
+ */
+BasePage.initiateWhenReady = function (allowedPages = null) {
+  if (window.app?.status === 'ready') {
+    new this().initiate(allowedPages);
+  } else {
+    document.addEventListener('theme::ready', () => new this().initiate(allowedPages));
+  }
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (BasePage);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, [
+/* harmony export */   "A", 0, __WEBPACK_DEFAULT_EXPORT__
+/* harmony export */ ]);
+
 
 /***/ },
 
-/***/ "./src/assets/js/partials/image-zoom.js"
-/*!**********************************************!*\
-  !*** ./src/assets/js/partials/image-zoom.js ***!
-  \**********************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   zoom: () => (/* binding */ zoom)\n/* harmony export */ });\n/**\n * Create a magnifier glass for images zooming.\n *\n * @param imgID the id of the image to be zoomed\n * @param zoom the zoom strength\n * @returns void\n */\nfunction zoom(imgID, zoom) {\n  /*do not create magnifier glass if no image id is passed:*/\n  if (!imgID) return;\n  var img, glass, w, h, bw;\n  img = document.getElementById(imgID);\n  /*create magnifier glass:*/\n  glass = document.createElement('DIV');\n  glass.setAttribute('class', 'img-magnifier-glass');\n  /*insert magnifier glass:*/\n  img.parentElement.insertBefore(glass, img);\n  /*set background properties for the magnifier glass:*/\n  glass.style.backgroundImage = \"url('\" + img.src + \"')\";\n  glass.style.backgroundRepeat = 'no-repeat';\n  glass.style.backgroundSize = img.width * zoom + 'px ' + img.height * zoom + 'px';\n  bw = 3;\n  w = glass.offsetWidth / 2;\n  h = glass.offsetHeight / 2;\n  /*execute a function when someone moves the magnifier glass over the image:*/\n  glass.addEventListener('mousemove', moveMagnifier);\n  img.addEventListener('mousemove', moveMagnifier);\n  /*and also for touch screens:*/\n  glass.addEventListener('touchmove', moveMagnifier);\n  img.addEventListener('touchmove', moveMagnifier);\n  function moveMagnifier(e) {\n    var pos, x, y;\n    /*prevent any other actions that may occur when moving over the image*/\n    e.preventDefault();\n    /*get the cursor's x and y positions:*/\n    pos = getCursorPos(e);\n    x = pos.x;\n    y = pos.y;\n    /*prevent the magnifier glass from being positioned outside the image:*/\n    if (x > img.width - w / zoom) {\n      x = img.width - w / zoom;\n    }\n    if (x \u003c w / zoom) {\n      x = w / zoom;\n    }\n    if (y > img.height - h / zoom) {\n      y = img.height - h / zoom;\n    }\n    if (y \u003c h / zoom) {\n      y = h / zoom;\n    }\n    /*set the position of the magnifier glass:*/\n    glass.style.left = x - w + 'px';\n    glass.style.top = y - h + 'px';\n    /*display what the magnifier glass \"sees\":*/\n    glass.style.backgroundPosition = '-' + (x * zoom - w + bw) + 'px -' + (y * zoom - h + bw) + 'px';\n  }\n  function getCursorPos(e) {\n    var a,\n      x = 0,\n      y = 0;\n    e = e || window.event;\n    /*get the x and y positions of the image:*/\n    a = img.getBoundingClientRect();\n    /*calculate the cursor's x and y coordinates, relative to the image:*/\n    x = e.pageX - a.left;\n    y = e.pageY - a.top;\n    /*consider any page scrolling:*/\n    x = x - window.pageXOffset;\n    y = y - window.pageYOffset;\n    return {\n      x: x,\n      y: y\n    };\n  }\n}\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/partials/image-zoom.js?\n}");
-
-/***/ },
-
-/***/ "./src/assets/js/product.js"
-/*!**********************************!*\
-  !*** ./src/assets/js/product.js ***!
-  \**********************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony import */ var lite_youtube_embed__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! lite-youtube-embed */ \"./node_modules/.pnpm/lite-youtube-embed@0.4.0/node_modules/lite-youtube-embed/src/lite-yt-embed.js\");\n/* harmony import */ var _base_page__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./base-page */ \"./src/assets/js/base-page.js\");\n/* harmony import */ var fslightbox__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! fslightbox */ \"./node_modules/.pnpm/fslightbox@3.8.0/node_modules/fslightbox/index.js\");\n/* harmony import */ var fslightbox__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(fslightbox__WEBPACK_IMPORTED_MODULE_2__);\n/* harmony import */ var _partials_image_zoom__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./partials/image-zoom */ \"./src/assets/js/partials/image-zoom.js\");\n\n\n\nwindow.fslightbox = (fslightbox__WEBPACK_IMPORTED_MODULE_2___default());\n\nclass Product extends _base_page__WEBPACK_IMPORTED_MODULE_1__[\"default\"] {\n  onReady() {\n    app.watchElements({\n      totalPrice: '.total-price',\n      productWeight: '.product-weight',\n      beforePrice: '.before-price',\n      startingPriceTitle: '.starting-price-title',\n      productSku: '.product-sku',\n      productBarcode: '.product-barcode'\n    });\n    this.initProductOptionValidations();\n    this.initNativeGallery();\n    if (imageZoom) {\n      // call the function when the page is ready\n      this.initImagesZooming();\n      // listen to screen resizing\n      window.addEventListener('resize', () => this.initImagesZooming());\n    }\n  }\n  initProductOptionValidations() {\n    document.querySelector('.product-form')?.addEventListener('change', function () {\n      // reportValidity() natively focuses/scrolls to the first empty required option mid-edit; read validity instead\n      const isComplete = Array.from(this.elements).every(el => !el.willValidate || el.validity.valid);\n      isComplete && salla.product.getPrice(new FormData(this));\n    });\n  }\n  initNativeGallery() {\n    const slider = document.querySelector('salla-slider.details-slider');\n    const images = JSON.parse(slider?.dataset.images || '[]');\n    if (!images.length) return;\n    // capture phase: fslightbox binds via anchor.onclick, stopPropagation keeps it from firing\n    slider.addEventListener('click', event => {\n      const link = event.target.closest('a[data-fslightbox]');\n      // swiper sets allowClick=false for the click that ends a swipe-drag\n      if (!link || slider.querySelector('.swiper')?.swiper?.allowClick === false) return;\n      if (!salla.mobile?.openGallery?.(images, images[+link.dataset.slidIndex])) return;\n      event.preventDefault();\n      event.stopPropagation();\n    }, {\n      capture: true\n    });\n  }\n  initImagesZooming() {\n    // skip if the screen is not desktop or if glass magnifier\n    // is already crated for the image before\n    const imageZoom = document.querySelector('.image-slider .magnify-wrapper.swiper-slide-active .img-magnifier-glass');\n    if (window.innerWidth \u003c 1024 || imageZoom) return;\n    setTimeout(() => {\n      // set delay after the resizing is done, start creating the glass\n      // to create the glass in the proper position\n      const image = document.querySelector('.image-slider .swiper-slide-active img');\n      (0,_partials_image_zoom__WEBPACK_IMPORTED_MODULE_3__.zoom)(image?.id, 2);\n    }, 250);\n    document.querySelector('salla-slider.details-slider').addEventListener('slideChange', e => {\n      // set delay till the active class is ready\n      setTimeout(() => {\n        const imageZoom = document.querySelector('.image-slider .swiper-slide-active .img-magnifier-glass');\n\n        // if the zoom glass is already created skip\n        if (window.innerWidth \u003c 1024 || imageZoom) return;\n        const image = document.querySelector('.image-slider .magnify-wrapper.swiper-slide-active img');\n        (0,_partials_image_zoom__WEBPACK_IMPORTED_MODULE_3__.zoom)(image?.id, 2);\n      }, 250);\n    });\n  }\n\n  /**\n   * Identifier rows (SKU / barcode) follow the selected variant. An empty value hides the whole\n   * row instead of leaving a labelled empty one, and a value shows it again - the parent product\n   * may have none while a variant does. `undefined` means the endpoint didn't send the field at\n   * all, so the row keeps whatever it is already showing.\n   *\n   * textContent, not innerHTML: identifiers are merchant-supplied and render as plain text\n   * exactly as recorded, so there is nothing to parse as markup.\n   */\n  updateIdentifier(elements, wrapperSelector, value) {\n    if (value === undefined) return;\n    elements?.forEach(el => {\n      el.textContent = value || '';\n    });\n    document.querySelectorAll(wrapperSelector).forEach(el => el.classList.toggle('hidden', !value));\n  }\n  registerEvents() {\n    salla.event.on('product::price.updated.failed', () => {\n      app.element('.price-wrapper').classList.add('hidden');\n      const outOfStock = app.element('.out-of-stock');\n      outOfStock.classList.remove('hidden');\n      outOfStock.classList.remove('scale-pulse');\n      void outOfStock.offsetWidth; // trigger reflow\n      outOfStock.classList.add('scale-pulse');\n    });\n    salla.product.event.onPriceUpdated(res => {\n      app.element('.out-of-stock').classList.add('hidden');\n      app.element('.price-wrapper').classList.remove('hidden');\n      let data = res.data,\n        is_on_sale = data.has_sale_price && data.regular_price > data.price;\n      app.startingPriceTitle?.classList.add('hidden');\n      app.productWeight.forEach(el => {\n        el.innerHTML = data.weight || '';\n      });\n      app.totalPrice.forEach(el => {\n        el.innerHTML = salla.money(data.price);\n      });\n      app.beforePrice.forEach(el => {\n        el.innerHTML = salla.money(data.regular_price);\n      });\n      this.updateIdentifier(app.productSku, '.product-sku-wrapper', data.sku);\n      this.updateIdentifier(app.productBarcode, '.product-barcode-wrapper', data.barcode);\n      app.toggleClassIf('.price_is_on_sale', 'showed', 'hidden', () => is_on_sale);\n      app.toggleClassIf('.starting-or-normal-price', 'hidden', 'showed', () => is_on_sale);\n      document.querySelectorAll('.total-price, .product-weight').forEach(el => {\n        el.classList.remove('scale-pulse');\n        void el.offsetWidth; // trigger reflow\n        el.classList.add('scale-pulse');\n      });\n    });\n    app.onClick('#btn-show-more', e => app.all('#more-content', div => {\n      e.target.classList.add('is-expanded');\n      div.style = `max-height:${div.scrollHeight}px`;\n    }) || e.target.remove());\n  }\n}\nProduct.initiateWhenReady(['product.single']);\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/product.js?\n}");
-
-/***/ },
-
-/***/ "./src/assets/js/products.js"
-/*!***********************************!*\
-  !*** ./src/assets/js/products.js ***!
-  \***********************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony import */ var _base_page__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./base-page */ \"./src/assets/js/base-page.js\");\n/* harmony import */ var mmenu_light__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! mmenu-light */ \"./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/src/mmenu-light.js\");\n\n\nclass Products extends _base_page__WEBPACK_IMPORTED_MODULE_0__[\"default\"] {\n  onReady() {\n    let productsList = app.element('salla-products-list'),\n      urlParams = new URLSearchParams(window.location.search);\n\n    // Set Sort\n    if (urlParams.has('sort')) {\n      app.element('#product-filter').value = urlParams.get('sort');\n    }\n\n    // Sort Products\n    app.on('change', '#product-filter', async event => {\n      window.history.replaceState(null, null, salla.helpers.addParamToUrl('sort', event.currentTarget.value));\n      productsList.sortBy = event.currentTarget.value;\n      await productsList.reload();\n      productsList.setAttribute('filters', `{\"sort\": \"${event.currentTarget.value}\"}`);\n    });\n    salla.event.on('salla-products-list::products.fetched', res => {\n      res.title && (app.element('#page-main-title').innerHTML = res.title);\n    });\n    this.initiateMobileMenu();\n  }\n  initiateMobileMenu() {\n    let filters = app.element(\"#filters-menu\"),\n      trigger = app.element(\"a[href='#filters-menu']\"),\n      close = app.element(\"button.close-filters\");\n    if (!filters) {\n      return;\n    }\n    filters = new mmenu_light__WEBPACK_IMPORTED_MODULE_1__[\"default\"](filters, \"(max-width: 1024px)\", \"( slidingSubmenus: false)\");\n    const drawer = filters.offcanvas({\n      position: salla.config.get('theme.is_rtl') ? \"right\" : 'left'\n    });\n    trigger.addEventListener('click', event => {\n      document.body.classList.add('filters-opened');\n      event.preventDefault() || drawer.close() || drawer.open();\n    });\n    close.addEventListener('click', event => {\n      document.body.classList.remove('filters-opened');\n      event.preventDefault() || drawer.close();\n    });\n    salla.event.on('salla-filters::changed', filters => {\n      if (!Object.entries(filters).length) {\n        return;\n      }\n      document.body.classList.remove('filters-opened');\n      drawer.close();\n    });\n  }\n}\nProducts.initiateWhenReady(['product.index', 'product.index.latest', 'product.index.offers', 'product.index.search', 'product.index.tag']);\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/products.js?\n}");
-
-/***/ },
-
-/***/ "./node_modules/.pnpm/fslightbox@3.8.0/node_modules/fslightbox/index.js"
-/*!******************************************************************************!*\
-  !*** ./node_modules/.pnpm/fslightbox@3.8.0/node_modules/fslightbox/index.js ***!
-  \******************************************************************************/
+/***/ 936
 (module) {
 
-eval("{!function(e,t){if(true)module.exports=t();else // removed by dead control flow\n{ var o, n; }}(window,(function(){return function(e){var t={};function n(o){if(t[o])return t[o].exports;var i=t[o]={i:o,l:!1,exports:{}};return e[o].call(i.exports,i,i.exports,n),i.l=!0,i.exports}return n.m=e,n.c=t,n.d=function(e,t,o){n.o(e,t)||Object.defineProperty(e,t,{enumerable:!0,get:o})},n.r=function(e){\"undefined\"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:\"Module\"}),Object.defineProperty(e,\"__esModule\",{value:!0})},n.t=function(e,t){if(1&t&&(e=n(e)),8&t)return e;if(4&t&&\"object\"==typeof e&&e&&e.__esModule)return e;var o=Object.create(null);if(n.r(o),Object.defineProperty(o,\"default\",{enumerable:!0,value:e}),2&t&&\"string\"!=typeof e)for(var i in e)n.d(o,i,function(t){return e[t]}.bind(null,i));return o},n.n=function(e){var t=e&&e.__esModule?function(){return e.default}:function(){return e};return n.d(t,\"a\",t),t},n.o=function(e,t){return Object.prototype.hasOwnProperty.call(e,t)},n.p=\"\",n(n.s=0)}([function(e,t,n){\"use strict\";n.r(t);var o,i=\"fslightbox-\",s=\"\".concat(i,\"styles\"),r=\"\".concat(i,\"cursor-grabbing\"),a=\"\".concat(i,\"full-dimension\"),c=\"\".concat(i,\"flex-centered\"),l=\"\".concat(i,\"open\"),u=\"\".concat(i,\"transform-transition\"),d=\"\".concat(i,\"absoluted\"),f=\"\".concat(i,\"slide-btn\"),p=\"\".concat(f,\"-container\"),h=\"\".concat(i,\"fade-in\"),g=\"\".concat(i,\"fade-out\"),m=h+\"-strong\",b=g+\"-strong\",v=\"\".concat(i,\"opacity-\"),x=\"\".concat(v,\"1\");function y(e){return(y=\"function\"==typeof Symbol&&\"symbol\"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&\"function\"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?\"symbol\":typeof e})(e)}function w(e){var t=e.stageIndexes,n=e.core.stageManager,o=e.props.sources.length-1;n.getPreviousSlideIndex=function(){return 0===t.current?o:t.current-1},n.getNextSlideIndex=function(){return t.current===o?0:t.current+1},n.updateStageIndexes=0===o?function(){}:1===o?function(){0===t.current?(t.next=1,delete t.previous):(t.previous=0,delete t.next)}:function(){t.previous=n.getPreviousSlideIndex(),t.next=n.getNextSlideIndex()},n.i=o\u003c=2?function(){return!0}:function(e){var n=t.current;if(0===n&&e===o||n===o&&0===e)return!0;var i=n-e;return-1===i||0===i||1===i}}\"object\"===(\"undefined\"==typeof window?\"undefined\":y(window))&&((o=document.createElement(\"style\")).className=s,o.appendChild(document.createTextNode(\".fslightbox-absoluted{position:absolute;top:0;left:0}.fslightbox-fade-in{animation:fslightbox-fade-in .3s cubic-bezier(0,0,.7,1)}.fslightbox-fade-out{animation:fslightbox-fade-out .3s ease}.fslightbox-fade-in-strong{animation:fslightbox-fade-in-strong .3s cubic-bezier(0,0,.7,1)}.fslightbox-fade-out-strong{animation:fslightbox-fade-out-strong .3s ease}@keyframes fslightbox-fade-in{from{opacity:.65}to{opacity:1}}@keyframes fslightbox-fade-out{from{opacity:.35}to{opacity:0}}@keyframes fslightbox-fade-in-strong{from{opacity:.3}to{opacity:1}}@keyframes fslightbox-fade-out-strong{from{opacity:1}to{opacity:0}}.fslightbox-cursor-grabbing{cursor:grabbing}.fslightbox-full-dimension{width:100%;height:100%}.fslightbox-open{overflow:hidden;height:100%}.fslightbox-flex-centered{display:flex;justify-content:center;align-items:center}.fslightbox-opacity-0{opacity:0!important}.fslightbox-opacity-1{opacity:1!important}.fslightbox-scrollbarfix{padding-right:17px}.fslightbox-transform-transition{transition:transform .3s}.fslightbox-container::backdrop{display:none}.fslightbox-container{font-family:Arial,sans-serif;position:fixed;top:0;left:0;padding:0;border:0;max-width:none;max-height:none;background:linear-gradient(rgba(30,30,30,.9),#000 1810%);touch-action:pinch-zoom;overflow:hidden;z-index:1000000000;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.fslightbox-container *{box-sizing:border-box}.fslightbox-svg{width:20px;height:20px}.fslightbox-svgp{transition:fill .15s ease;fill:#ddd}.fslightbox-nav{height:45px;width:100%;position:absolute;top:0;left:0}.fslightboxsn{z-index:0;display:flex;align-items:center;margin:14px 0 0 11px;font-size:15px;color:#d7d7d7}.fslightboxsn span{display:inline;vertical-align:middle}.fslightboxsl{display:inline-block!important;margin:0 5px;width:1px;height:12px;transform:rotate(15deg);background:white}.fslightbox-toolbar{position:absolute;z-index:3;right:0;top:0;height:100%;display:flex}.fslightbox-toolbar-button{width:45px;height:100%}.fslightbox-fsx{width:24px;height:24px}.fslightboxb{border:0;background:rgba(35,35,35,.65);cursor:pointer}.fslightboxb:focus{outline:0}.fslightboxb:focus .fslightbox-svgp{fill:#fff}.fslightboxb:hover .fslightbox-svgp{fill:#fff}.fslightbox-slide-btn-container{display:flex;align-items:center;padding:12px 12px 12px 6px;position:absolute;top:50%;cursor:pointer;z-index:3;transform:translateY(-50%)}.fslightbox-slide-btn-container-next{right:0;padding-left:12px;padding-right:3px}@media (min-width:476px){.fslightbox-slide-btn-container{padding:22px 22px 22px 6px}.fslightbox-slide-btn-container-next{padding-right:6px!important;padding-left:22px}}@media (min-width:768px){.fslightbox-slide-btn-container{padding:30px 30px 30px 6px}.fslightbox-slide-btn-container-next{padding-left:30px}.fslightbox-slide-btn{padding:10px}}.fslightbox-slide-btn-container:hover .fslightbox-svgp{fill:#fff}.fslightbox-slide-btn{padding:9px}.fslightbox-slide-btn-container-previous{left:0}@media (max-width:475.99px){.fslightbox-slide-btn-container-previous{padding-left:3px}}.fslightbox-down-event-detector{position:absolute;z-index:1}.fslightbox-slide-swiping-hoverer{z-index:4}.fslightbox-invalid-file-wrapper{font-size:22px;color:#eaebeb;margin:auto}.fslightboxv{object-fit:cover}.fslightboxy{border:0}.fslightboxl{display:block;margin:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:67px;height:67px}.fslightboxl div{box-sizing:border-box;display:block;position:absolute;width:54px;height:54px;margin:6px;border:5px solid;border-color:#999 transparent transparent transparent;border-radius:50%;animation:fslightboxl 1.2s cubic-bezier(.5,0,.5,1) infinite}.fslightboxl div:nth-child(1){animation-delay:-.45s}.fslightboxl div:nth-child(2){animation-delay:-.3s}.fslightboxl div:nth-child(3){animation-delay:-.15s}@keyframes fslightboxl{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}.fslightboxs{position:relative;z-index:2;display:block!important;opacity:0}@media (min-width:1200px){.fslightboxsn{margin:15px 0 0 12px;font-size:16px;display:block}.fslightboxsl{margin:0 6px 1px 6px;height:14px}.fslightbox-slide-btn{padding:11px}.fslightbox-svg{width:22px;height:22px}.fslightbox-fsx{width:26px;height:26px}.fslightbox-fso{width:22px;height:22px}.fslightboxl div{width:60px;height:60px;border-width:6px;border-color:#999 transparent transparent transparent;border-radius:50%}}@media (min-width:1600px){.fslightbox-nav{height:50px}.fslightboxsn{display:flex;margin:19px 0 0 16px;font-size:20px}.fslightboxsl{margin:0 7px 1px 7px;height:16px;width:2px;background:#d7d7d7}.fslightbox-toolbar-button{width:50px}.fslightbox-slide-btn{padding:12px}.fslightbox-svg{width:24px;height:24px}.fslightbox-fsx{width:28px;height:28px}.fslightbox-fso{width:24px;height:24px}}\")),document.head.appendChild(o));function S(e){var t,n=e.props,o=0,i={};this.getSourceTypeFromLocalStorageByUrl=function(e){return t[e]?t[e]:s(e)},this.handleReceivedSourceTypeForUrl=function(e,n){if(!1===i[n]&&(o--,\"invalid\"!==e?i[n]=e:delete i[n],0===o)){!function(e,t){for(var n in t)e[n]=t[n]}(t,i);try{localStorage.setItem(\"fslightbox-types\",JSON.stringify(t))}catch(e){}}};var s=function(e){o++,i[e]=!1};if(n.disableLocalStorage)this.getSourceTypeFromLocalStorageByUrl=function(){},this.handleReceivedSourceTypeForUrl=function(){};else{try{t=JSON.parse(localStorage.getItem(\"fslightbox-types\"))}catch(e){}t||(t={},this.getSourceTypeFromLocalStorageByUrl=s)}}function L(e,t,n,o){e.data;var i=e.elements.sources,s=n/o,r=0;this.adjustSize=function(){if((r=e.mw/s)\u003ce.mh)return n\u003ce.mw&&(r=o),a();r=o>e.mh?e.mh:o,a()};var a=function(){i[t].style.width=r*s+\"px\",i[t].style.height=r+\"px\"}}function C(e,t){var n=this,o=e.collections.sourceSizers,i=e.elements.sources,s=e.isl,r=e.props.onSourceLoad,a=e.resolve,c=e.saw;function l(e,n){o[t]=a(L,[t,e,n]),o[t].adjustSize()}this.b=function(e,o){i[t].classList.add(x),n.a(),l(e,o),n.b=l},this.a=function(){s[t]=!0,c[t].classList.add(m),c[t].removeChild(c[t].firstChild),r&&r(e,i[t],t)}}function E(e,t){var n,o=this,i=e.elements.sources,s=e.props,r=(0,e.resolve)(C,[t]);this.handleImageLoad=function(e){var t=e.target,n=t.naturalWidth,o=t.naturalHeight;r.b(n,o)},this.handleVideoLoad=function(e){var t=e.target,o=t.videoWidth,i=t.videoHeight;n=!0,r.b(o,i)},this.handleNotMetaDatedVideoLoad=function(){n||o.handleYoutubeLoad()},this.handleYoutubeLoad=function(){var e=1920,t=1080;s.maxYoutubeDimensions&&(e=s.maxYoutubeDimensions.width,t=s.maxYoutubeDimensions.height),r.b(e,t)},this.handleCustomLoad=function(){var e=i[t],n=e.offsetWidth,s=e.offsetHeight;n&&s?r.b(n,s):setTimeout(o.handleCustomLoad)}}function F(e,t){var n=e.elements.sources,o=e.props.customAttributes,i=n[t];for(var s in o[t]){var r=o[t][s];\"class\"!=s?i.setAttribute(s,r):i.className+=\" \"+r}}function A(e,t){var n=e.collections.sourceLoadHandlers,o=e.elements.sources,i=e.props.sources,s=e.saw;o[t]=document.createElement(\"img\"),o[t].className=\"fslightboxs\",o[t].src=i[t],o[t].onload=n[t].handleImageLoad,F(e,t),s[t].appendChild(o[t])}function I(e,t){var n=e.ap,o=e.collections.sourceLoadHandlers,i=e.elements.sources,s=e.props,r=s.sources,a=(s.videosPosters,e.saw),c=document.createElement(\"video\"),l=document.createElement(\"source\");i[t]=c,c.className=\"fslightboxs fslightboxv\",c.src=r[t],c.onloadedmetadata=function(e){return o[t].handleVideoLoad(e)},c.controls=!0,c.autoplay=n.i(t),F(e,t),l.src=r[t],c.appendChild(l),setTimeout(o[t].handleNotMetaDatedVideoLoad,3e3),a[t].appendChild(c)}function z(e,t){var n=e.ap,o=e.collections.sourceLoadHandlers,i=e.elements.sources,s=e.props.sources,r=e.saw,a=s[t],c=a.split(\"?\")[1],l=document.createElement(\"iframe\");i[t]=l,l.className=\"fslightboxs fslightboxy\",l.src=\"https://www.youtube.com/embed/\".concat(a.match(/^.*(youtu.be\\/|v\\/|u\\/\\w\\/|embed\\/|watch\\?v=|\\&v=)([^#\\&\\?]*).*/)[2],\"?\").concat(c||\"\").concat(n.i(t)?\"&mute=1&autoplay=1\":\"\",\"&enablejsapi=1\"),l.allowFullscreen=!0,F(e,t),r[t].appendChild(l),o[t].handleYoutubeLoad()}function T(e,t){var n=e.collections.sourceLoadHandlers,o=e.elements.sources,i=e.props.sources,s=e.saw,r=i[t];o[t]=r,r.classList.add(\"fslightboxs\"),F(e,t),s[t].appendChild(r),n[t].handleCustomLoad()}function N(e,t){var n=e.elements.sources,o=(e.props.sources,e.saw);n[t]=document.createElement(\"div\"),n[t].className=\"\".concat(i,\"invalid-file-wrapper \").concat(c),n[t].innerHTML=\"Invalid source\",o[t].appendChild(n[t]),new C(e,t).a()}function P(e){var t=e.collections,n=t.sourceLoadHandlers,o=t.sourcesRenderFunctions,i=e.core.sourceDisplayFacade,s=e.resolve;this.runActionsForSourceTypeAndIndex=function(t,r){var a;switch(\"invalid\"!==t&&(n[r]=s(E,[r])),t){case\"image\":a=A;break;case\"video\":a=I;break;case\"youtube\":a=z;break;case\"custom\":a=T;break;default:a=N}o[r]=function(){return a(e,r)},i.displaySourcesWhichShouldBeDisplayed()}}function k(e,t,n){var o=e.props,i=o.types,s=o.type,r=o.sources;this.getTypeSetByClientForIndex=function(e){var t;return i&&i[e]?t=i[e]:s&&(t=s),t},this.retrieveTypeWithXhrForIndex=function(e){!function(e,t){var n=document.createElement(\"a\");n.href=e;var o=n.hostname;if(\"www.youtube.com\"===o||\"youtu.be\"===o)return t(\"youtube\");var i=new XMLHttpRequest;i.onreadystatechange=function(){if(4!==i.readyState){if(2===i.readyState){var e,n=i.getResponseHeader(\"content-type\");switch(n.slice(0,n.indexOf(\"/\"))){case\"image\":e=\"image\";break;case\"video\":e=\"video\";break;default:e=\"invalid\"}i.onreadystatechange=null,i.abort(),t(e)}}else t(\"invalid\")},i.open(\"GET\",e),i.send()}(r[e],(function(o){t.handleReceivedSourceTypeForUrl(o,r[e]),n.runActionsForSourceTypeAndIndex(o,e)}))}}function R(e,t){var n=e.core.stageManager,o=e.elements.sourceWrappersContainer,i=e.props,s=e.smw,r=0,l=document.createElement(\"div\");function f(e){l.style.transform=\"translateX(\".concat(e+r,\"px)\"),r=0}function p(){return(1+i.slideDistance)*innerWidth}l.className=\"\".concat(d,\" \").concat(a,\" \").concat(c),l.s=function(){l.style.display=\"flex\"},l.h=function(){l.style.display=\"none\"},l.a=function(){l.classList.add(u)},l.d=function(){l.classList.remove(u)},l.n=function(){l.style.removeProperty(\"transform\")},l.v=function(e){return r=e,l},l.ne=function(){f(-p())},l.z=function(){f(0)},l.p=function(){f(p())},n.i(t)||l.h(),s[t]=l,o.appendChild(l),function(e,t){var n=e.saw,o=e.smw,i=document.createElement(\"div\"),s=document.createElement(\"div\");s.className=\"fslightboxl\";for(var r=0;r\u003c3;r++){var a=document.createElement(\"div\");s.appendChild(a)}i.appendChild(s),o[t].appendChild(i),n[t]=i}(e,t)}function M(e,t,n){var o=document.createElementNS(\"http://www.w3.org/2000/svg\",\"svg\"),s=\"\".concat(i,\"svg\");o.setAttributeNS(null,\"class\",\"\".concat(s)),o.setAttributeNS(null,\"viewBox\",t);var r=document.createElementNS(\"http://www.w3.org/2000/svg\",\"path\");return r.setAttributeNS(null,\"class\",\"\".concat(s,\"p\")),r.setAttributeNS(null,\"d\",n),o.appendChild(r),e.appendChild(o),o}function H(e,t){var n=document.createElement(\"button\");return n.className=\"fslightboxb \".concat(i,\"toolbar-button \").concat(c),n.title=t,e.appendChild(n),n}function D(e,t){var n=document.createElement(\"div\");n.className=\"\".concat(i,\"toolbar\"),t.appendChild(n),function(e,t){if(!e.hfs){var n=\"M4.5 11H3v4h4v-1.5H4.5V11zM3 7h1.5V4.5H7V3H3v4zm10.5 6.5H11V15h4v-4h-1.5v2.5zM11 3v1.5h2.5V7H15V3h-4z\",o=H(t);o.title=\"Enter fullscreen\";var s=M(o,\"0 0 18 18\",n);e.fso=function(){e.ifs=1,o.title=\"Exit fullscreen\",s.classList.add(\"\".concat(i,\"fsx\")),s.setAttributeNS(null,\"viewBox\",\"0 0 950 1024\"),s.firstChild.setAttributeNS(null,\"d\",\"M682 342h128v84h-212v-212h84v128zM598 810v-212h212v84h-128v128h-84zM342 342v-128h84v212h-212v-84h128zM214 682v-84h212v212h-84v-128h-128z\")},e.fsx=function(){e.ifs=0,o.title=\"Enter fullscreen\",s.classList.remove(\"\".concat(i,\"fsx\")),s.setAttributeNS(null,\"viewBox\",\"0 0 18 18\"),s.firstChild.setAttributeNS(null,\"d\",n)},o.onclick=e.fs.t}}(e,n),function(e,t){var n=H(t,\"Close\");n.onclick=e.core.lightboxCloser.close,M(n,\"0 0 24 24\",\"M 4.7070312 3.2929688 L 3.2929688 4.7070312 L 10.585938 12 L 3.2929688 19.292969 L 4.7070312 20.707031 L 12 13.414062 L 19.292969 20.707031 L 20.707031 19.292969 L 13.414062 12 L 20.707031 4.7070312 L 19.292969 3.2929688 L 12 10.585938 L 4.7070312 3.2929688 z\")}(e,n)}function O(e){var t=e.props.sources,n=e.elements.container,o=document.createElement(\"div\");o.className=\"\".concat(i,\"nav\"),n.appendChild(o),D(e,o),t.length>1&&function(e,t){var n=e.props.sources,o=(e.stageIndexes,document.createElement(\"div\")),i=document.createElement(\"span\"),s=document.createElement(\"span\"),r=document.createElement(\"span\");o.className=\"fslightboxsn\",e.sn=function(e){return i.innerHTML=e},s.className=\"fslightboxsl\",r.innerHTML=n.length,o.appendChild(i),o.appendChild(s),o.appendChild(r),t.appendChild(o)}(e,o)}function j(e,t,n,o){var i=e.elements.container,s=n.charAt(0).toUpperCase()+n.slice(1),r=document.createElement(\"div\");r.className=\"\".concat(p,\" \").concat(p,\"-\").concat(n),r.title=\"\".concat(s,\" slide\"),r.onclick=t,function(e,t){var n=document.createElement(\"button\");n.className=\"fslightboxb \".concat(f,\" \").concat(c),M(n,\"0 0 20 20\",t),e.appendChild(n)}(r,o),i.appendChild(r)}function W(e){var t=e.core,n=t.lightboxCloser,o=t.slideChangeFacade,i=e.fs;this.listener=function(e){switch(e.key){case\"Escape\":n.close();break;case\"ArrowLeft\":o.changeToPrevious();break;case\"ArrowRight\":o.changeToNext();break;case\"F11\":e.preventDefault(),i.t()}}}function X(e){var t=e.elements,n=e.smw,o=e.sourcePointerProps,i=e.stageIndexes;function s(e,t){n[e].v(o.swipedX)[t]()}this.runActionsForEvent=function(e){var n,a,c;t.container.contains(t.slideSwipingHoverer)||t.container.appendChild(t.slideSwipingHoverer),n=t.container,a=r,(c=n.classList).contains(a)||c.add(a),o.swipedX=e.screenX-o.downScreenX;var l=i.previous,u=i.next;s(i.current,\"z\"),void 0!==l&&o.swipedX>0?s(l,\"ne\"):void 0!==u&&o.swipedX\u003c0&&s(u,\"p\")}}function q(e){var t=e.dss,n=e.props.sources,o=e.resolve,i=e.sourcePointerProps,s=o(X);1===n.length||t?this.listener=function(){i.swipedX=1}:this.listener=function(e){i.isPointering&&s.runActionsForEvent(e)}}function B(e){var t=e.core.slideIndexChanger,n=e.smw,o=e.stageIndexes,i=e.sws;function s(e){var t=n[o.current];t.a(),t[e]()}function r(e,t){void 0!==e&&(n[e].s(),n[e][t]())}this.runPositiveSwipedXActions=function(){var e=o.previous;if(void 0===e)s(\"z\");else{s(\"p\");var n=o.next;t.changeTo(e);var a=o.previous;i.d(a),i.b(n),s(\"z\"),r(a,\"ne\")}},this.runNegativeSwipedXActions=function(){var e=o.next;if(void 0===e)s(\"z\");else{s(\"ne\");var n=o.previous;t.changeTo(e);var a=o.next;i.d(a),i.b(n),s(\"z\"),r(a,\"p\")}}}function V(e,t){e.contains(t)&&e.removeChild(t)}function U(e){var t=e.core.lightboxCloser,n=e.dss,o=e.elements,i=e.props,s=e.resolve,a=e.sourcePointerProps,c=s(B);this.runNoSwipeActions=function(){V(o.container,o.slideSwipingHoverer),a.isSourceDownEventTarget||i.disableBackgroundClose||t.close(),a.isPointering=!1},this.runActions=function(){n||(a.swipedX>0?c.runPositiveSwipedXActions():c.runNegativeSwipedXActions()),V(o.container,o.slideSwipingHoverer),o.container.classList.remove(r),a.isPointering=!1}}function _(e){var t=e.resolve,n=e.sourcePointerProps,o=t(U);this.listener=function(){n.isPointering&&(n.swipedX?o.runActions():o.runNoSwipeActions())}}function Y(e){var t=this,n=e.core,o=n.globalEventsController,i=n.scrollbarRecompensor,s=(e.data,e.e),r=e.elements,a=e.fs,c=e.props,u=e.sourcePointerProps,d=e.ud;this.runActions=function(){t.i=1,r.container.classList.add(b),o.removeListeners(),c.exitFullscreenOnClose&&e.ifs&&a.x(),setTimeout((function(){t.i=0,u.isPointering=!1,r.container.classList.remove(b),document.documentElement.classList.remove(l),i.removeRecompense(),d&&r.container.close(),document.body.removeChild(r.container),s(\"onClose\"),e.io=0}),270)}}function J(e,t){var n=e.classList;n.contains(t)&&n.remove(t)}function G(e){var t,n,o,i,s,r,a,c,l;!function(e){var t=e.ap,n=e.elements.sources,o=e.props,i=o.autoplay,s=o.autoplays;function r(e,o){if(\"play\"!=o||t.i(e)){var i=n[e];if(i){var s=i.tagName;if(\"VIDEO\"==s)i[o]();else if(\"IFRAME\"==s){var r=i.contentWindow;r&&r.postMessage('{\"event\":\"command\",\"func\":\"'.concat(o,'Video\",\"args\":\"\"}'),\"*\")}}}}t.i=function(e){return s[e]||i&&0!=s[e]},t.p=function(e){r(e,\"play\")},t.c=function(e,t){r(e,\"pause\"),r(t,\"play\")}}(e),function(e){e.data;var t=e.fs,n=[\"fullscreenchange\",\"webkitfullscreenchange\",\"mozfullscreenchange\",\"MSFullscreenChange\"],o=document.documentElement,i=o.requestFullscreen;function s(e){for(var t=0;t\u003cn.length;t++)document[e](n[t],r)}function r(){document.fullscreenElement||document.webkitIsFullScreen||document.mozFullScreen||document.msFullscreenElement?e.fso():e.fsx()}t.i=function(){if(i||(i=o.mozRequestFullScreen),i||(i=o.webkitRequestFullscreen),i||(i=o.msRequestFullscreen),!i)return e.hfs=1,t.o=function(){},t.x=function(){},t.t=function(){},t.l=function(){},void(t.q=function(){});t.o=function(){e.fso();var t=document.documentElement;t.requestFullscreen?t.requestFullscreen():t.mozRequestFullScreen?t.mozRequestFullScreen():t.webkitRequestFullscreen?t.webkitRequestFullscreen():t.msRequestFullscreen&&t.msRequestFullscreen()},t.x=function(){e.fsx(),document.exitFullscreen?document.exitFullscreen():document.mozCancelFullScreen?document.mozCancelFullScreen():document.webkitExitFullscreen?document.webkitExitFullscreen():document.msExitFullscreen&&document.msExitFullscreen()},t.t=function(){e.ifs?t.x():t.o()},t.l=function(){s(\"addEventListener\")},t.q=function(){s(\"removeEventListener\")}}}(e),n=(t=e).core,o=n.globalEventsController,i=n.windowResizeActioner,s=t.fs,r=t.resolve,a=r(W),c=r(q),l=r(_),o.attachListeners=function(){document.addEventListener(\"pointermove\",c.listener),document.addEventListener(\"pointerup\",l.listener),addEventListener(\"resize\",i.runActions),document.addEventListener(\"keydown\",a.listener),s.l()},o.removeListeners=function(){document.removeEventListener(\"pointermove\",c.listener),document.removeEventListener(\"pointerup\",l.listener),removeEventListener(\"resize\",i.runActions),document.removeEventListener(\"keydown\",a.listener),s.q()},function(e){var t=e.core.lightboxCloser,n=(0,e.resolve)(Y);t.close=function(){e.io&&!n.i&&n.runActions()}}(e),function(e){var t=e.data,n=e.core.scrollbarRecompensor;function o(){document.body.offsetHeight>innerHeight&&(document.body.style.marginRight=t.scrollbarWidth+\"px\")}n.addRecompense=function(){\"complete\"===document.readyState?o():addEventListener(\"load\",(function(){o(),n.addRecompense=o}))},n.removeRecompense=function(){document.body.style.removeProperty(\"margin-right\")}}(e),function(e){var t=e.core,n=t.slideChangeFacade,o=t.slideIndexChanger,i=t.stageManager;e.props.sources.length>1?(n.changeToPrevious=function(){o.jumpTo(i.getPreviousSlideIndex())},n.changeToNext=function(){o.jumpTo(i.getNextSlideIndex())}):(n.changeToPrevious=function(){},n.changeToNext=function(){})}(e),function(e){var t=e.ap,n=(e.componentsServices,e.core),o=n.slideIndexChanger,i=n.sourceDisplayFacade,s=n.stageManager,r=e.isl,a=e.saw,c=e.smw,l=e.stageIndexes,u=e.sws;o.changeTo=function(n){t.c(l.current,n),l.current=n,s.updateStageIndexes(),e.sn(n+1),i.displaySourcesWhichShouldBeDisplayed()},o.jumpTo=function(e){var t=l.previous,n=l.current,i=l.next,d=r[n],f=r[e];o.changeTo(e);for(var p=0;p\u003cc.length;p++)c[p].d();u.d(n),u.c(),requestAnimationFrame((function(){requestAnimationFrame((function(){var e=l.previous,o=l.next;function p(){s.i(n)?n===l.previous?c[n].ne():n===l.next&&c[n].p():(c[n].h(),c[n].n())}d&&a[n].classList.add(g),f&&a[l.current].classList.add(h),u.a(),void 0!==e&&e!==n&&c[e].ne(),c[l.current].n(),void 0!==o&&o!==n&&c[o].p(),u.b(t),u.b(i),r[n]?setTimeout(p,260):p()}))}))}}(e),function(e){var t=e.core.sourcesPointerDown,n=e.elements.sources,o=e.smw,i=e.sourcePointerProps,s=e.stageIndexes;t.listener=function(e){\"VIDEO\"!==e.target.tagName&&e.preventDefault(),i.isPointering=!0,i.downScreenX=e.screenX,i.swipedX=0;var t=n[s.current];t&&t.contains(e.target)?i.isSourceDownEventTarget=!0:i.isSourceDownEventTarget=!1;for(var r=0;r\u003co.length;r++)o[r].d()}}(e),function(e){var t=e.collections.sourcesRenderFunctions,n=e.core.sourceDisplayFacade,o=e.loc,i=e.stageIndexes;function s(e){t[e]&&(t[e](),delete t[e])}n.displaySourcesWhichShouldBeDisplayed=function(){if(o)s(i.current);else for(var e in i)s(i[e])}}(e),function(e){var t=e.core.stageManager,n=e.isl,o=e.saw,i=e.smw,s=e.stageIndexes,r=e.sws;r.a=function(){for(var e in s)i[s[e]].s()},r.b=function(e){void 0===e||t.i(e)||(i[e].h(),i[e].n())},r.c=function(){for(var e in s)r.d(s[e])},r.d=function(e){if(n[e]){var t=o[e];J(t,m),J(t,h),J(t,g)}}}(e),function(e){var t=e.collections.sourceSizers,n=e.core.windowResizeActioner,o=(e.data,e.props.sourceMargin),i=e.smw,s=e.stageIndexes,r=1-2*o;n.runActions=function(){innerWidth>992?e.mw=r*innerWidth:e.mw=innerWidth,e.mh=r*innerHeight;for(var n=0;n\u003ci.length;n++)i[n].d(),t[n]&&t[n].adjustSize();var o=s.previous,a=s.next;void 0!==o&&i[o].ne(),void 0!==a&&i[a].p()}}(e)}function $(e){var t=e.ap,n=(e.componentsServices,e.core),o=n.globalEventsController,s=n.scrollbarRecompensor,r=n.sourceDisplayFacade,c=n.stageManager,u=n.windowResizeActioner,f=e.data,p=e.e,h=e.elements,g=(e.props,e.stageIndexes),b=e.sws,v=0;function x(){var t,n,o=e.props,s=o.autoplay,r=o.autoplays;v=!0,function(e){var t=e.props,n=t.autoplays;e.c=t.sources.length;for(var o=0;o\u003ce.c;o++)\"false\"===n[o]&&(n[o]=0),\"\"===n[o]&&(n[o]=1);e.dss=t.disableSlideSwiping,e.loc=t.loadOnlyCurrentSource,e.ud=t.useDialog&&\"function\"==typeof HTMLDialogElement}(e),f.scrollbarWidth=function(){var e=document.createElement(\"div\"),t=e.style,n=document.createElement(\"div\");t.visibility=\"hidden\",t.width=\"100px\",t.msOverflowStyle=\"scrollbar\",t.overflow=\"scroll\",n.style.width=\"100%\",document.body.appendChild(e);var o=e.offsetWidth;e.appendChild(n);var i=n.offsetWidth;return document.body.removeChild(e),o-i}(),(s||r.length>0)&&(e.loc=1),G(e),e.fs.i(),h.container=document.createElement(e.ud?\"dialog\":\"div\"),h.container.className=\"\".concat(i,\"container \").concat(a,\" \").concat(m),h.container.setAttribute(\"tabindex\",\"0\"),function(e){var t=e.elements;t.slideSwipingHoverer=document.createElement(\"div\"),t.slideSwipingHoverer.className=\"\".concat(i,\"slide-swiping-hoverer \").concat(a,\" \").concat(d)}(e),O(e),function(e){var t=e.core.sourcesPointerDown,n=e.elements,o=e.props.sources,i=document.createElement(\"div\");i.className=\"\".concat(d,\" \").concat(a),n.container.appendChild(i),i.addEventListener(\"pointerdown\",t.listener),n.sourceWrappersContainer=i;for(var s=0;s\u003co.length;s++)R(e,s)}(e),e.props.sources.length>1&&(n=(t=e).core.slideChangeFacade,j(t,n.changeToPrevious,\"previous\",\"M18.271,9.212H3.615l4.184-4.184c0.306-0.306,0.306-0.801,0-1.107c-0.306-0.306-0.801-0.306-1.107,0L1.21,9.403C1.194,9.417,1.174,9.421,1.158,9.437c-0.181,0.181-0.242,0.425-0.209,0.66c0.005,0.038,0.012,0.071,0.022,0.109c0.028,0.098,0.075,0.188,0.142,0.271c0.021,0.026,0.021,0.061,0.045,0.085c0.015,0.016,0.034,0.02,0.05,0.033l5.484,5.483c0.306,0.307,0.801,0.307,1.107,0c0.306-0.305,0.306-0.801,0-1.105l-4.184-4.185h14.656c0.436,0,0.788-0.353,0.788-0.788S18.707,9.212,18.271,9.212z\"),j(t,n.changeToNext,\"next\",\"M1.729,9.212h14.656l-4.184-4.184c-0.307-0.306-0.307-0.801,0-1.107c0.305-0.306,0.801-0.306,1.106,0l5.481,5.482c0.018,0.014,0.037,0.019,0.053,0.034c0.181,0.181,0.242,0.425,0.209,0.66c-0.004,0.038-0.012,0.071-0.021,0.109c-0.028,0.098-0.075,0.188-0.143,0.271c-0.021,0.026-0.021,0.061-0.045,0.085c-0.015,0.016-0.034,0.02-0.051,0.033l-5.483,5.483c-0.306,0.307-0.802,0.307-1.106,0c-0.307-0.305-0.307-0.801,0-1.105l4.184-4.185H1.729c-0.436,0-0.788-0.353-0.788-0.788S1.293,9.212,1.729,9.212z\")),function(e){for(var t=e.props.sources,n=e.resolve,o=n(S),i=n(P),s=n(k,[o,i]),r=0;r\u003ct.length;r++)if(\"string\"==typeof t[r]){var a=s.getTypeSetByClientForIndex(r);if(a)i.runActionsForSourceTypeAndIndex(a,r);else{var c=o.getSourceTypeFromLocalStorageByUrl(t[r]);c?i.runActionsForSourceTypeAndIndex(c,r):s.retrieveTypeWithXhrForIndex(r)}}else i.runActionsForSourceTypeAndIndex(\"custom\",r)}(e),p(\"onInit\")}e.open=function(){var n=arguments.length>0&&void 0!==arguments[0]?arguments[0]:0;e.io=1;var i=g.previous,a=g.current,d=g.next;g.current=n,v||w(e),c.updateStageIndexes(),v?(b.c(),b.a(),b.b(i),b.b(a),b.b(d),p(\"onShow\")):x(),r.displaySourcesWhichShouldBeDisplayed(),e.sn(n+1),document.body.appendChild(h.container),e.ud&&h.container.showModal(),h.container.focus(),document.documentElement.classList.add(l),s.addRecompense(),o.attachListeners(),u.runActions(),e.smw[n].n(),t.p(n),p(\"onOpen\")}}function K(e,t,n){return(K=Q()?Reflect.construct.bind():function(e,t,n){var o=[null];o.push.apply(o,t);var i=new(Function.bind.apply(e,o));return n&&Z(i,n.prototype),i}).apply(null,arguments)}function Q(){if(\"undefined\"==typeof Reflect||!Reflect.construct)return!1;if(Reflect.construct.sham)return!1;if(\"function\"==typeof Proxy)return!0;try{return Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],(function(){}))),!0}catch(e){return!1}}function Z(e,t){return(Z=Object.setPrototypeOf?Object.setPrototypeOf.bind():function(e,t){return e.__proto__=t,e})(e,t)}function ee(e){return function(e){if(Array.isArray(e))return te(e)}(e)||function(e){if(\"undefined\"!=typeof Symbol&&null!=e[Symbol.iterator]||null!=e[\"@@iterator\"])return Array.from(e)}(e)||function(e,t){if(!e)return;if(\"string\"==typeof e)return te(e,t);var n=Object.prototype.toString.call(e).slice(8,-1);\"Object\"===n&&e.constructor&&(n=e.constructor.name);if(\"Map\"===n||\"Set\"===n)return Array.from(e);if(\"Arguments\"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n))return te(e,t)}(e)||function(){throw new TypeError(\"Invalid attempt to spread non-iterable instance.\\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.\")}()}function te(e,t){(null==t||t>e.length)&&(t=e.length);for(var n=0,o=new Array(t);n\u003ct;n++)o[n]=e[n];return o}function ne(){for(var e=document.getElementsByTagName(\"a\"),t=function(t){if(!e[t].hasAttribute(\"data-fslightbox\"))return\"continue\";var n=e[t].hasAttribute(\"data-href\")?e[t].getAttribute(\"data-href\"):e[t].getAttribute(\"href\");if(!n)return console.warn('The \"data-fslightbox\" attribute was set without the \"href\" attribute.'),\"continue\";var o=e[t].getAttribute(\"data-fslightbox\");fsLightboxInstances[o]||(fsLightboxInstances[o]=new FsLightbox);var i=null;\"#\"===n.charAt(0)?((i=document.getElementById(n.substring(1))).parentElement.removeChild(i),i.removeAttribute(\"id\")):i=n,fsLightboxInstances[o].props.sources.push(i),fsLightboxInstances[o].elements.a.push(e[t]);var s=fsLightboxInstances[o].props.sources.length-1;e[t].onclick=function(e){e.preventDefault(),fsLightboxInstances[o].open(s)},d(\"types\",\"data-type\"),d(\"autoplays\",\"data-autoplay\");for(var r=[\"href\",\"data-fslightbox\",\"data-href\",\"data-type\",\"data-autoplay\"],a=e[t].attributes,c=fsLightboxInstances[o].props.customAttributes,l=0;l\u003ca.length;l++)if(-1===r.indexOf(a[l].name)&&\"data-\"===a[l].name.substr(0,5)){c[s]||(c[s]={});var u=a[l].name.substr(5);c[s][u]=a[l].value}function d(n,i){e[t].hasAttribute(i)&&(fsLightboxInstances[o].props[n][s]=e[t].getAttribute(i))}},n=0;n\u003ce.length;n++)t(n);var o=Object.keys(fsLightboxInstances);window.fsLightbox=fsLightboxInstances[o[o.length-1]]}window.FsLightbox=function(){var e=this;this.props={sources:[],customAttributes:[],autoplays:[],types:[],exitFullscreenOnClose:1,sourceMargin:.05,slideDistance:.3},this.data={isFullscreenOpen:!1,scrollbarWidth:0},this.isl=[],this.sourcePointerProps={downScreenX:null,isPointering:!1,isSourceDownEventTarget:!1,swipedX:0},this.stageIndexes={},this.elements={a:[],container:null,slideSwipingHoverer:null,sourceWrappersContainer:null,sources:[]},this.saw=[],this.smw=[],this.sn=function(){},this.resolve=function(t){var n=arguments.length>1&&void 0!==arguments[1]?arguments[1]:[];return n.unshift(e),K(t,ee(n))},this.collections={sourceLoadHandlers:[],sourcesRenderFunctions:[],sourceSizers:[]},this.core={globalEventsController:{},lightboxCloser:{},lightboxUpdater:{},scrollbarRecompensor:{},slideChangeFacade:{},slideIndexChanger:{},sourcesPointerDown:{},sourceDisplayFacade:{},stageManager:{},windowResizeActioner:{}},this.ap={},this.fs={},this.sws={},this.e=function(t){e.props[t]&&e.props[t](e)},$(this),this.close=function(){e.core.lightboxCloser.close&&e.core.lightboxCloser.close()}},window.fsLightboxInstances={},ne(),window.refreshFsLightbox=function(){for(var e in fsLightboxInstances){var t=fsLightboxInstances[e].props;fsLightboxInstances[e]=new FsLightbox,fsLightboxInstances[e].props=t,fsLightboxInstances[e].props.sources=[],fsLightboxInstances[e].elements.a=[]}ne()}}])}));\n\n//# sourceURL=webpack://theme-raed/./node_modules/.pnpm/fslightbox@3.8.0/node_modules/fslightbox/index.js?\n}");
+!function(e,t){if(true)module.exports=t();else // removed by dead control flow
+{ var o, n; }}(window,(function(){return function(e){var t={};function n(o){if(t[o])return t[o].exports;var i=t[o]={i:o,l:!1,exports:{}};return e[o].call(i.exports,i,i.exports,n),i.l=!0,i.exports}return n.m=e,n.c=t,n.d=function(e,t,o){n.o(e,t)||Object.defineProperty(e,t,{enumerable:!0,get:o})},n.r=function(e){"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},n.t=function(e,t){if(1&t&&(e=n(e)),8&t)return e;if(4&t&&"object"==typeof e&&e&&e.__esModule)return e;var o=Object.create(null);if(n.r(o),Object.defineProperty(o,"default",{enumerable:!0,value:e}),2&t&&"string"!=typeof e)for(var i in e)n.d(o,i,function(t){return e[t]}.bind(null,i));return o},n.n=function(e){var t=e&&e.__esModule?function(){return e.default}:function(){return e};return n.d(t,"a",t),t},n.o=function(e,t){return Object.prototype.hasOwnProperty.call(e,t)},n.p="",n(n.s=0)}([function(e,t,n){"use strict";n.r(t);var o,i="fslightbox-",s="".concat(i,"styles"),r="".concat(i,"cursor-grabbing"),a="".concat(i,"full-dimension"),c="".concat(i,"flex-centered"),l="".concat(i,"open"),u="".concat(i,"transform-transition"),d="".concat(i,"absoluted"),f="".concat(i,"slide-btn"),p="".concat(f,"-container"),h="".concat(i,"fade-in"),g="".concat(i,"fade-out"),m=h+"-strong",b=g+"-strong",v="".concat(i,"opacity-"),x="".concat(v,"1");function y(e){return(y="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e})(e)}function w(e){var t=e.stageIndexes,n=e.core.stageManager,o=e.props.sources.length-1;n.getPreviousSlideIndex=function(){return 0===t.current?o:t.current-1},n.getNextSlideIndex=function(){return t.current===o?0:t.current+1},n.updateStageIndexes=0===o?function(){}:1===o?function(){0===t.current?(t.next=1,delete t.previous):(t.previous=0,delete t.next)}:function(){t.previous=n.getPreviousSlideIndex(),t.next=n.getNextSlideIndex()},n.i=o<=2?function(){return!0}:function(e){var n=t.current;if(0===n&&e===o||n===o&&0===e)return!0;var i=n-e;return-1===i||0===i||1===i}}"object"===("undefined"==typeof window?"undefined":y(window))&&((o=document.createElement("style")).className=s,o.appendChild(document.createTextNode(".fslightbox-absoluted{position:absolute;top:0;left:0}.fslightbox-fade-in{animation:fslightbox-fade-in .3s cubic-bezier(0,0,.7,1)}.fslightbox-fade-out{animation:fslightbox-fade-out .3s ease}.fslightbox-fade-in-strong{animation:fslightbox-fade-in-strong .3s cubic-bezier(0,0,.7,1)}.fslightbox-fade-out-strong{animation:fslightbox-fade-out-strong .3s ease}@keyframes fslightbox-fade-in{from{opacity:.65}to{opacity:1}}@keyframes fslightbox-fade-out{from{opacity:.35}to{opacity:0}}@keyframes fslightbox-fade-in-strong{from{opacity:.3}to{opacity:1}}@keyframes fslightbox-fade-out-strong{from{opacity:1}to{opacity:0}}.fslightbox-cursor-grabbing{cursor:grabbing}.fslightbox-full-dimension{width:100%;height:100%}.fslightbox-open{overflow:hidden;height:100%}.fslightbox-flex-centered{display:flex;justify-content:center;align-items:center}.fslightbox-opacity-0{opacity:0!important}.fslightbox-opacity-1{opacity:1!important}.fslightbox-scrollbarfix{padding-right:17px}.fslightbox-transform-transition{transition:transform .3s}.fslightbox-container::backdrop{display:none}.fslightbox-container{font-family:Arial,sans-serif;position:fixed;top:0;left:0;padding:0;border:0;max-width:none;max-height:none;background:linear-gradient(rgba(30,30,30,.9),#000 1810%);touch-action:pinch-zoom;overflow:hidden;z-index:1000000000;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.fslightbox-container *{box-sizing:border-box}.fslightbox-svg{width:20px;height:20px}.fslightbox-svgp{transition:fill .15s ease;fill:#ddd}.fslightbox-nav{height:45px;width:100%;position:absolute;top:0;left:0}.fslightboxsn{z-index:0;display:flex;align-items:center;margin:14px 0 0 11px;font-size:15px;color:#d7d7d7}.fslightboxsn span{display:inline;vertical-align:middle}.fslightboxsl{display:inline-block!important;margin:0 5px;width:1px;height:12px;transform:rotate(15deg);background:white}.fslightbox-toolbar{position:absolute;z-index:3;right:0;top:0;height:100%;display:flex}.fslightbox-toolbar-button{width:45px;height:100%}.fslightbox-fsx{width:24px;height:24px}.fslightboxb{border:0;background:rgba(35,35,35,.65);cursor:pointer}.fslightboxb:focus{outline:0}.fslightboxb:focus .fslightbox-svgp{fill:#fff}.fslightboxb:hover .fslightbox-svgp{fill:#fff}.fslightbox-slide-btn-container{display:flex;align-items:center;padding:12px 12px 12px 6px;position:absolute;top:50%;cursor:pointer;z-index:3;transform:translateY(-50%)}.fslightbox-slide-btn-container-next{right:0;padding-left:12px;padding-right:3px}@media (min-width:476px){.fslightbox-slide-btn-container{padding:22px 22px 22px 6px}.fslightbox-slide-btn-container-next{padding-right:6px!important;padding-left:22px}}@media (min-width:768px){.fslightbox-slide-btn-container{padding:30px 30px 30px 6px}.fslightbox-slide-btn-container-next{padding-left:30px}.fslightbox-slide-btn{padding:10px}}.fslightbox-slide-btn-container:hover .fslightbox-svgp{fill:#fff}.fslightbox-slide-btn{padding:9px}.fslightbox-slide-btn-container-previous{left:0}@media (max-width:475.99px){.fslightbox-slide-btn-container-previous{padding-left:3px}}.fslightbox-down-event-detector{position:absolute;z-index:1}.fslightbox-slide-swiping-hoverer{z-index:4}.fslightbox-invalid-file-wrapper{font-size:22px;color:#eaebeb;margin:auto}.fslightboxv{object-fit:cover}.fslightboxy{border:0}.fslightboxl{display:block;margin:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:67px;height:67px}.fslightboxl div{box-sizing:border-box;display:block;position:absolute;width:54px;height:54px;margin:6px;border:5px solid;border-color:#999 transparent transparent transparent;border-radius:50%;animation:fslightboxl 1.2s cubic-bezier(.5,0,.5,1) infinite}.fslightboxl div:nth-child(1){animation-delay:-.45s}.fslightboxl div:nth-child(2){animation-delay:-.3s}.fslightboxl div:nth-child(3){animation-delay:-.15s}@keyframes fslightboxl{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}.fslightboxs{position:relative;z-index:2;display:block!important;opacity:0}@media (min-width:1200px){.fslightboxsn{margin:15px 0 0 12px;font-size:16px;display:block}.fslightboxsl{margin:0 6px 1px 6px;height:14px}.fslightbox-slide-btn{padding:11px}.fslightbox-svg{width:22px;height:22px}.fslightbox-fsx{width:26px;height:26px}.fslightbox-fso{width:22px;height:22px}.fslightboxl div{width:60px;height:60px;border-width:6px;border-color:#999 transparent transparent transparent;border-radius:50%}}@media (min-width:1600px){.fslightbox-nav{height:50px}.fslightboxsn{display:flex;margin:19px 0 0 16px;font-size:20px}.fslightboxsl{margin:0 7px 1px 7px;height:16px;width:2px;background:#d7d7d7}.fslightbox-toolbar-button{width:50px}.fslightbox-slide-btn{padding:12px}.fslightbox-svg{width:24px;height:24px}.fslightbox-fsx{width:28px;height:28px}.fslightbox-fso{width:24px;height:24px}}")),document.head.appendChild(o));function S(e){var t,n=e.props,o=0,i={};this.getSourceTypeFromLocalStorageByUrl=function(e){return t[e]?t[e]:s(e)},this.handleReceivedSourceTypeForUrl=function(e,n){if(!1===i[n]&&(o--,"invalid"!==e?i[n]=e:delete i[n],0===o)){!function(e,t){for(var n in t)e[n]=t[n]}(t,i);try{localStorage.setItem("fslightbox-types",JSON.stringify(t))}catch(e){}}};var s=function(e){o++,i[e]=!1};if(n.disableLocalStorage)this.getSourceTypeFromLocalStorageByUrl=function(){},this.handleReceivedSourceTypeForUrl=function(){};else{try{t=JSON.parse(localStorage.getItem("fslightbox-types"))}catch(e){}t||(t={},this.getSourceTypeFromLocalStorageByUrl=s)}}function L(e,t,n,o){e.data;var i=e.elements.sources,s=n/o,r=0;this.adjustSize=function(){if((r=e.mw/s)<e.mh)return n<e.mw&&(r=o),a();r=o>e.mh?e.mh:o,a()};var a=function(){i[t].style.width=r*s+"px",i[t].style.height=r+"px"}}function C(e,t){var n=this,o=e.collections.sourceSizers,i=e.elements.sources,s=e.isl,r=e.props.onSourceLoad,a=e.resolve,c=e.saw;function l(e,n){o[t]=a(L,[t,e,n]),o[t].adjustSize()}this.b=function(e,o){i[t].classList.add(x),n.a(),l(e,o),n.b=l},this.a=function(){s[t]=!0,c[t].classList.add(m),c[t].removeChild(c[t].firstChild),r&&r(e,i[t],t)}}function E(e,t){var n,o=this,i=e.elements.sources,s=e.props,r=(0,e.resolve)(C,[t]);this.handleImageLoad=function(e){var t=e.target,n=t.naturalWidth,o=t.naturalHeight;r.b(n,o)},this.handleVideoLoad=function(e){var t=e.target,o=t.videoWidth,i=t.videoHeight;n=!0,r.b(o,i)},this.handleNotMetaDatedVideoLoad=function(){n||o.handleYoutubeLoad()},this.handleYoutubeLoad=function(){var e=1920,t=1080;s.maxYoutubeDimensions&&(e=s.maxYoutubeDimensions.width,t=s.maxYoutubeDimensions.height),r.b(e,t)},this.handleCustomLoad=function(){var e=i[t],n=e.offsetWidth,s=e.offsetHeight;n&&s?r.b(n,s):setTimeout(o.handleCustomLoad)}}function F(e,t){var n=e.elements.sources,o=e.props.customAttributes,i=n[t];for(var s in o[t]){var r=o[t][s];"class"!=s?i.setAttribute(s,r):i.className+=" "+r}}function A(e,t){var n=e.collections.sourceLoadHandlers,o=e.elements.sources,i=e.props.sources,s=e.saw;o[t]=document.createElement("img"),o[t].className="fslightboxs",o[t].src=i[t],o[t].onload=n[t].handleImageLoad,F(e,t),s[t].appendChild(o[t])}function I(e,t){var n=e.ap,o=e.collections.sourceLoadHandlers,i=e.elements.sources,s=e.props,r=s.sources,a=(s.videosPosters,e.saw),c=document.createElement("video"),l=document.createElement("source");i[t]=c,c.className="fslightboxs fslightboxv",c.src=r[t],c.onloadedmetadata=function(e){return o[t].handleVideoLoad(e)},c.controls=!0,c.autoplay=n.i(t),F(e,t),l.src=r[t],c.appendChild(l),setTimeout(o[t].handleNotMetaDatedVideoLoad,3e3),a[t].appendChild(c)}function z(e,t){var n=e.ap,o=e.collections.sourceLoadHandlers,i=e.elements.sources,s=e.props.sources,r=e.saw,a=s[t],c=a.split("?")[1],l=document.createElement("iframe");i[t]=l,l.className="fslightboxs fslightboxy",l.src="https://www.youtube.com/embed/".concat(a.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/)[2],"?").concat(c||"").concat(n.i(t)?"&mute=1&autoplay=1":"","&enablejsapi=1"),l.allowFullscreen=!0,F(e,t),r[t].appendChild(l),o[t].handleYoutubeLoad()}function T(e,t){var n=e.collections.sourceLoadHandlers,o=e.elements.sources,i=e.props.sources,s=e.saw,r=i[t];o[t]=r,r.classList.add("fslightboxs"),F(e,t),s[t].appendChild(r),n[t].handleCustomLoad()}function N(e,t){var n=e.elements.sources,o=(e.props.sources,e.saw);n[t]=document.createElement("div"),n[t].className="".concat(i,"invalid-file-wrapper ").concat(c),n[t].innerHTML="Invalid source",o[t].appendChild(n[t]),new C(e,t).a()}function P(e){var t=e.collections,n=t.sourceLoadHandlers,o=t.sourcesRenderFunctions,i=e.core.sourceDisplayFacade,s=e.resolve;this.runActionsForSourceTypeAndIndex=function(t,r){var a;switch("invalid"!==t&&(n[r]=s(E,[r])),t){case"image":a=A;break;case"video":a=I;break;case"youtube":a=z;break;case"custom":a=T;break;default:a=N}o[r]=function(){return a(e,r)},i.displaySourcesWhichShouldBeDisplayed()}}function k(e,t,n){var o=e.props,i=o.types,s=o.type,r=o.sources;this.getTypeSetByClientForIndex=function(e){var t;return i&&i[e]?t=i[e]:s&&(t=s),t},this.retrieveTypeWithXhrForIndex=function(e){!function(e,t){var n=document.createElement("a");n.href=e;var o=n.hostname;if("www.youtube.com"===o||"youtu.be"===o)return t("youtube");var i=new XMLHttpRequest;i.onreadystatechange=function(){if(4!==i.readyState){if(2===i.readyState){var e,n=i.getResponseHeader("content-type");switch(n.slice(0,n.indexOf("/"))){case"image":e="image";break;case"video":e="video";break;default:e="invalid"}i.onreadystatechange=null,i.abort(),t(e)}}else t("invalid")},i.open("GET",e),i.send()}(r[e],(function(o){t.handleReceivedSourceTypeForUrl(o,r[e]),n.runActionsForSourceTypeAndIndex(o,e)}))}}function R(e,t){var n=e.core.stageManager,o=e.elements.sourceWrappersContainer,i=e.props,s=e.smw,r=0,l=document.createElement("div");function f(e){l.style.transform="translateX(".concat(e+r,"px)"),r=0}function p(){return(1+i.slideDistance)*innerWidth}l.className="".concat(d," ").concat(a," ").concat(c),l.s=function(){l.style.display="flex"},l.h=function(){l.style.display="none"},l.a=function(){l.classList.add(u)},l.d=function(){l.classList.remove(u)},l.n=function(){l.style.removeProperty("transform")},l.v=function(e){return r=e,l},l.ne=function(){f(-p())},l.z=function(){f(0)},l.p=function(){f(p())},n.i(t)||l.h(),s[t]=l,o.appendChild(l),function(e,t){var n=e.saw,o=e.smw,i=document.createElement("div"),s=document.createElement("div");s.className="fslightboxl";for(var r=0;r<3;r++){var a=document.createElement("div");s.appendChild(a)}i.appendChild(s),o[t].appendChild(i),n[t]=i}(e,t)}function M(e,t,n){var o=document.createElementNS("http://www.w3.org/2000/svg","svg"),s="".concat(i,"svg");o.setAttributeNS(null,"class","".concat(s)),o.setAttributeNS(null,"viewBox",t);var r=document.createElementNS("http://www.w3.org/2000/svg","path");return r.setAttributeNS(null,"class","".concat(s,"p")),r.setAttributeNS(null,"d",n),o.appendChild(r),e.appendChild(o),o}function H(e,t){var n=document.createElement("button");return n.className="fslightboxb ".concat(i,"toolbar-button ").concat(c),n.title=t,e.appendChild(n),n}function D(e,t){var n=document.createElement("div");n.className="".concat(i,"toolbar"),t.appendChild(n),function(e,t){if(!e.hfs){var n="M4.5 11H3v4h4v-1.5H4.5V11zM3 7h1.5V4.5H7V3H3v4zm10.5 6.5H11V15h4v-4h-1.5v2.5zM11 3v1.5h2.5V7H15V3h-4z",o=H(t);o.title="Enter fullscreen";var s=M(o,"0 0 18 18",n);e.fso=function(){e.ifs=1,o.title="Exit fullscreen",s.classList.add("".concat(i,"fsx")),s.setAttributeNS(null,"viewBox","0 0 950 1024"),s.firstChild.setAttributeNS(null,"d","M682 342h128v84h-212v-212h84v128zM598 810v-212h212v84h-128v128h-84zM342 342v-128h84v212h-212v-84h128zM214 682v-84h212v212h-84v-128h-128z")},e.fsx=function(){e.ifs=0,o.title="Enter fullscreen",s.classList.remove("".concat(i,"fsx")),s.setAttributeNS(null,"viewBox","0 0 18 18"),s.firstChild.setAttributeNS(null,"d",n)},o.onclick=e.fs.t}}(e,n),function(e,t){var n=H(t,"Close");n.onclick=e.core.lightboxCloser.close,M(n,"0 0 24 24","M 4.7070312 3.2929688 L 3.2929688 4.7070312 L 10.585938 12 L 3.2929688 19.292969 L 4.7070312 20.707031 L 12 13.414062 L 19.292969 20.707031 L 20.707031 19.292969 L 13.414062 12 L 20.707031 4.7070312 L 19.292969 3.2929688 L 12 10.585938 L 4.7070312 3.2929688 z")}(e,n)}function O(e){var t=e.props.sources,n=e.elements.container,o=document.createElement("div");o.className="".concat(i,"nav"),n.appendChild(o),D(e,o),t.length>1&&function(e,t){var n=e.props.sources,o=(e.stageIndexes,document.createElement("div")),i=document.createElement("span"),s=document.createElement("span"),r=document.createElement("span");o.className="fslightboxsn",e.sn=function(e){return i.innerHTML=e},s.className="fslightboxsl",r.innerHTML=n.length,o.appendChild(i),o.appendChild(s),o.appendChild(r),t.appendChild(o)}(e,o)}function j(e,t,n,o){var i=e.elements.container,s=n.charAt(0).toUpperCase()+n.slice(1),r=document.createElement("div");r.className="".concat(p," ").concat(p,"-").concat(n),r.title="".concat(s," slide"),r.onclick=t,function(e,t){var n=document.createElement("button");n.className="fslightboxb ".concat(f," ").concat(c),M(n,"0 0 20 20",t),e.appendChild(n)}(r,o),i.appendChild(r)}function W(e){var t=e.core,n=t.lightboxCloser,o=t.slideChangeFacade,i=e.fs;this.listener=function(e){switch(e.key){case"Escape":n.close();break;case"ArrowLeft":o.changeToPrevious();break;case"ArrowRight":o.changeToNext();break;case"F11":e.preventDefault(),i.t()}}}function X(e){var t=e.elements,n=e.smw,o=e.sourcePointerProps,i=e.stageIndexes;function s(e,t){n[e].v(o.swipedX)[t]()}this.runActionsForEvent=function(e){var n,a,c;t.container.contains(t.slideSwipingHoverer)||t.container.appendChild(t.slideSwipingHoverer),n=t.container,a=r,(c=n.classList).contains(a)||c.add(a),o.swipedX=e.screenX-o.downScreenX;var l=i.previous,u=i.next;s(i.current,"z"),void 0!==l&&o.swipedX>0?s(l,"ne"):void 0!==u&&o.swipedX<0&&s(u,"p")}}function q(e){var t=e.dss,n=e.props.sources,o=e.resolve,i=e.sourcePointerProps,s=o(X);1===n.length||t?this.listener=function(){i.swipedX=1}:this.listener=function(e){i.isPointering&&s.runActionsForEvent(e)}}function B(e){var t=e.core.slideIndexChanger,n=e.smw,o=e.stageIndexes,i=e.sws;function s(e){var t=n[o.current];t.a(),t[e]()}function r(e,t){void 0!==e&&(n[e].s(),n[e][t]())}this.runPositiveSwipedXActions=function(){var e=o.previous;if(void 0===e)s("z");else{s("p");var n=o.next;t.changeTo(e);var a=o.previous;i.d(a),i.b(n),s("z"),r(a,"ne")}},this.runNegativeSwipedXActions=function(){var e=o.next;if(void 0===e)s("z");else{s("ne");var n=o.previous;t.changeTo(e);var a=o.next;i.d(a),i.b(n),s("z"),r(a,"p")}}}function V(e,t){e.contains(t)&&e.removeChild(t)}function U(e){var t=e.core.lightboxCloser,n=e.dss,o=e.elements,i=e.props,s=e.resolve,a=e.sourcePointerProps,c=s(B);this.runNoSwipeActions=function(){V(o.container,o.slideSwipingHoverer),a.isSourceDownEventTarget||i.disableBackgroundClose||t.close(),a.isPointering=!1},this.runActions=function(){n||(a.swipedX>0?c.runPositiveSwipedXActions():c.runNegativeSwipedXActions()),V(o.container,o.slideSwipingHoverer),o.container.classList.remove(r),a.isPointering=!1}}function _(e){var t=e.resolve,n=e.sourcePointerProps,o=t(U);this.listener=function(){n.isPointering&&(n.swipedX?o.runActions():o.runNoSwipeActions())}}function Y(e){var t=this,n=e.core,o=n.globalEventsController,i=n.scrollbarRecompensor,s=(e.data,e.e),r=e.elements,a=e.fs,c=e.props,u=e.sourcePointerProps,d=e.ud;this.runActions=function(){t.i=1,r.container.classList.add(b),o.removeListeners(),c.exitFullscreenOnClose&&e.ifs&&a.x(),setTimeout((function(){t.i=0,u.isPointering=!1,r.container.classList.remove(b),document.documentElement.classList.remove(l),i.removeRecompense(),d&&r.container.close(),document.body.removeChild(r.container),s("onClose"),e.io=0}),270)}}function J(e,t){var n=e.classList;n.contains(t)&&n.remove(t)}function G(e){var t,n,o,i,s,r,a,c,l;!function(e){var t=e.ap,n=e.elements.sources,o=e.props,i=o.autoplay,s=o.autoplays;function r(e,o){if("play"!=o||t.i(e)){var i=n[e];if(i){var s=i.tagName;if("VIDEO"==s)i[o]();else if("IFRAME"==s){var r=i.contentWindow;r&&r.postMessage('{"event":"command","func":"'.concat(o,'Video","args":""}'),"*")}}}}t.i=function(e){return s[e]||i&&0!=s[e]},t.p=function(e){r(e,"play")},t.c=function(e,t){r(e,"pause"),r(t,"play")}}(e),function(e){e.data;var t=e.fs,n=["fullscreenchange","webkitfullscreenchange","mozfullscreenchange","MSFullscreenChange"],o=document.documentElement,i=o.requestFullscreen;function s(e){for(var t=0;t<n.length;t++)document[e](n[t],r)}function r(){document.fullscreenElement||document.webkitIsFullScreen||document.mozFullScreen||document.msFullscreenElement?e.fso():e.fsx()}t.i=function(){if(i||(i=o.mozRequestFullScreen),i||(i=o.webkitRequestFullscreen),i||(i=o.msRequestFullscreen),!i)return e.hfs=1,t.o=function(){},t.x=function(){},t.t=function(){},t.l=function(){},void(t.q=function(){});t.o=function(){e.fso();var t=document.documentElement;t.requestFullscreen?t.requestFullscreen():t.mozRequestFullScreen?t.mozRequestFullScreen():t.webkitRequestFullscreen?t.webkitRequestFullscreen():t.msRequestFullscreen&&t.msRequestFullscreen()},t.x=function(){e.fsx(),document.exitFullscreen?document.exitFullscreen():document.mozCancelFullScreen?document.mozCancelFullScreen():document.webkitExitFullscreen?document.webkitExitFullscreen():document.msExitFullscreen&&document.msExitFullscreen()},t.t=function(){e.ifs?t.x():t.o()},t.l=function(){s("addEventListener")},t.q=function(){s("removeEventListener")}}}(e),n=(t=e).core,o=n.globalEventsController,i=n.windowResizeActioner,s=t.fs,r=t.resolve,a=r(W),c=r(q),l=r(_),o.attachListeners=function(){document.addEventListener("pointermove",c.listener),document.addEventListener("pointerup",l.listener),addEventListener("resize",i.runActions),document.addEventListener("keydown",a.listener),s.l()},o.removeListeners=function(){document.removeEventListener("pointermove",c.listener),document.removeEventListener("pointerup",l.listener),removeEventListener("resize",i.runActions),document.removeEventListener("keydown",a.listener),s.q()},function(e){var t=e.core.lightboxCloser,n=(0,e.resolve)(Y);t.close=function(){e.io&&!n.i&&n.runActions()}}(e),function(e){var t=e.data,n=e.core.scrollbarRecompensor;function o(){document.body.offsetHeight>innerHeight&&(document.body.style.marginRight=t.scrollbarWidth+"px")}n.addRecompense=function(){"complete"===document.readyState?o():addEventListener("load",(function(){o(),n.addRecompense=o}))},n.removeRecompense=function(){document.body.style.removeProperty("margin-right")}}(e),function(e){var t=e.core,n=t.slideChangeFacade,o=t.slideIndexChanger,i=t.stageManager;e.props.sources.length>1?(n.changeToPrevious=function(){o.jumpTo(i.getPreviousSlideIndex())},n.changeToNext=function(){o.jumpTo(i.getNextSlideIndex())}):(n.changeToPrevious=function(){},n.changeToNext=function(){})}(e),function(e){var t=e.ap,n=(e.componentsServices,e.core),o=n.slideIndexChanger,i=n.sourceDisplayFacade,s=n.stageManager,r=e.isl,a=e.saw,c=e.smw,l=e.stageIndexes,u=e.sws;o.changeTo=function(n){t.c(l.current,n),l.current=n,s.updateStageIndexes(),e.sn(n+1),i.displaySourcesWhichShouldBeDisplayed()},o.jumpTo=function(e){var t=l.previous,n=l.current,i=l.next,d=r[n],f=r[e];o.changeTo(e);for(var p=0;p<c.length;p++)c[p].d();u.d(n),u.c(),requestAnimationFrame((function(){requestAnimationFrame((function(){var e=l.previous,o=l.next;function p(){s.i(n)?n===l.previous?c[n].ne():n===l.next&&c[n].p():(c[n].h(),c[n].n())}d&&a[n].classList.add(g),f&&a[l.current].classList.add(h),u.a(),void 0!==e&&e!==n&&c[e].ne(),c[l.current].n(),void 0!==o&&o!==n&&c[o].p(),u.b(t),u.b(i),r[n]?setTimeout(p,260):p()}))}))}}(e),function(e){var t=e.core.sourcesPointerDown,n=e.elements.sources,o=e.smw,i=e.sourcePointerProps,s=e.stageIndexes;t.listener=function(e){"VIDEO"!==e.target.tagName&&e.preventDefault(),i.isPointering=!0,i.downScreenX=e.screenX,i.swipedX=0;var t=n[s.current];t&&t.contains(e.target)?i.isSourceDownEventTarget=!0:i.isSourceDownEventTarget=!1;for(var r=0;r<o.length;r++)o[r].d()}}(e),function(e){var t=e.collections.sourcesRenderFunctions,n=e.core.sourceDisplayFacade,o=e.loc,i=e.stageIndexes;function s(e){t[e]&&(t[e](),delete t[e])}n.displaySourcesWhichShouldBeDisplayed=function(){if(o)s(i.current);else for(var e in i)s(i[e])}}(e),function(e){var t=e.core.stageManager,n=e.isl,o=e.saw,i=e.smw,s=e.stageIndexes,r=e.sws;r.a=function(){for(var e in s)i[s[e]].s()},r.b=function(e){void 0===e||t.i(e)||(i[e].h(),i[e].n())},r.c=function(){for(var e in s)r.d(s[e])},r.d=function(e){if(n[e]){var t=o[e];J(t,m),J(t,h),J(t,g)}}}(e),function(e){var t=e.collections.sourceSizers,n=e.core.windowResizeActioner,o=(e.data,e.props.sourceMargin),i=e.smw,s=e.stageIndexes,r=1-2*o;n.runActions=function(){innerWidth>992?e.mw=r*innerWidth:e.mw=innerWidth,e.mh=r*innerHeight;for(var n=0;n<i.length;n++)i[n].d(),t[n]&&t[n].adjustSize();var o=s.previous,a=s.next;void 0!==o&&i[o].ne(),void 0!==a&&i[a].p()}}(e)}function $(e){var t=e.ap,n=(e.componentsServices,e.core),o=n.globalEventsController,s=n.scrollbarRecompensor,r=n.sourceDisplayFacade,c=n.stageManager,u=n.windowResizeActioner,f=e.data,p=e.e,h=e.elements,g=(e.props,e.stageIndexes),b=e.sws,v=0;function x(){var t,n,o=e.props,s=o.autoplay,r=o.autoplays;v=!0,function(e){var t=e.props,n=t.autoplays;e.c=t.sources.length;for(var o=0;o<e.c;o++)"false"===n[o]&&(n[o]=0),""===n[o]&&(n[o]=1);e.dss=t.disableSlideSwiping,e.loc=t.loadOnlyCurrentSource,e.ud=t.useDialog&&"function"==typeof HTMLDialogElement}(e),f.scrollbarWidth=function(){var e=document.createElement("div"),t=e.style,n=document.createElement("div");t.visibility="hidden",t.width="100px",t.msOverflowStyle="scrollbar",t.overflow="scroll",n.style.width="100%",document.body.appendChild(e);var o=e.offsetWidth;e.appendChild(n);var i=n.offsetWidth;return document.body.removeChild(e),o-i}(),(s||r.length>0)&&(e.loc=1),G(e),e.fs.i(),h.container=document.createElement(e.ud?"dialog":"div"),h.container.className="".concat(i,"container ").concat(a," ").concat(m),h.container.setAttribute("tabindex","0"),function(e){var t=e.elements;t.slideSwipingHoverer=document.createElement("div"),t.slideSwipingHoverer.className="".concat(i,"slide-swiping-hoverer ").concat(a," ").concat(d)}(e),O(e),function(e){var t=e.core.sourcesPointerDown,n=e.elements,o=e.props.sources,i=document.createElement("div");i.className="".concat(d," ").concat(a),n.container.appendChild(i),i.addEventListener("pointerdown",t.listener),n.sourceWrappersContainer=i;for(var s=0;s<o.length;s++)R(e,s)}(e),e.props.sources.length>1&&(n=(t=e).core.slideChangeFacade,j(t,n.changeToPrevious,"previous","M18.271,9.212H3.615l4.184-4.184c0.306-0.306,0.306-0.801,0-1.107c-0.306-0.306-0.801-0.306-1.107,0L1.21,9.403C1.194,9.417,1.174,9.421,1.158,9.437c-0.181,0.181-0.242,0.425-0.209,0.66c0.005,0.038,0.012,0.071,0.022,0.109c0.028,0.098,0.075,0.188,0.142,0.271c0.021,0.026,0.021,0.061,0.045,0.085c0.015,0.016,0.034,0.02,0.05,0.033l5.484,5.483c0.306,0.307,0.801,0.307,1.107,0c0.306-0.305,0.306-0.801,0-1.105l-4.184-4.185h14.656c0.436,0,0.788-0.353,0.788-0.788S18.707,9.212,18.271,9.212z"),j(t,n.changeToNext,"next","M1.729,9.212h14.656l-4.184-4.184c-0.307-0.306-0.307-0.801,0-1.107c0.305-0.306,0.801-0.306,1.106,0l5.481,5.482c0.018,0.014,0.037,0.019,0.053,0.034c0.181,0.181,0.242,0.425,0.209,0.66c-0.004,0.038-0.012,0.071-0.021,0.109c-0.028,0.098-0.075,0.188-0.143,0.271c-0.021,0.026-0.021,0.061-0.045,0.085c-0.015,0.016-0.034,0.02-0.051,0.033l-5.483,5.483c-0.306,0.307-0.802,0.307-1.106,0c-0.307-0.305-0.307-0.801,0-1.105l4.184-4.185H1.729c-0.436,0-0.788-0.353-0.788-0.788S1.293,9.212,1.729,9.212z")),function(e){for(var t=e.props.sources,n=e.resolve,o=n(S),i=n(P),s=n(k,[o,i]),r=0;r<t.length;r++)if("string"==typeof t[r]){var a=s.getTypeSetByClientForIndex(r);if(a)i.runActionsForSourceTypeAndIndex(a,r);else{var c=o.getSourceTypeFromLocalStorageByUrl(t[r]);c?i.runActionsForSourceTypeAndIndex(c,r):s.retrieveTypeWithXhrForIndex(r)}}else i.runActionsForSourceTypeAndIndex("custom",r)}(e),p("onInit")}e.open=function(){var n=arguments.length>0&&void 0!==arguments[0]?arguments[0]:0;e.io=1;var i=g.previous,a=g.current,d=g.next;g.current=n,v||w(e),c.updateStageIndexes(),v?(b.c(),b.a(),b.b(i),b.b(a),b.b(d),p("onShow")):x(),r.displaySourcesWhichShouldBeDisplayed(),e.sn(n+1),document.body.appendChild(h.container),e.ud&&h.container.showModal(),h.container.focus(),document.documentElement.classList.add(l),s.addRecompense(),o.attachListeners(),u.runActions(),e.smw[n].n(),t.p(n),p("onOpen")}}function K(e,t,n){return(K=Q()?Reflect.construct.bind():function(e,t,n){var o=[null];o.push.apply(o,t);var i=new(Function.bind.apply(e,o));return n&&Z(i,n.prototype),i}).apply(null,arguments)}function Q(){if("undefined"==typeof Reflect||!Reflect.construct)return!1;if(Reflect.construct.sham)return!1;if("function"==typeof Proxy)return!0;try{return Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],(function(){}))),!0}catch(e){return!1}}function Z(e,t){return(Z=Object.setPrototypeOf?Object.setPrototypeOf.bind():function(e,t){return e.__proto__=t,e})(e,t)}function ee(e){return function(e){if(Array.isArray(e))return te(e)}(e)||function(e){if("undefined"!=typeof Symbol&&null!=e[Symbol.iterator]||null!=e["@@iterator"])return Array.from(e)}(e)||function(e,t){if(!e)return;if("string"==typeof e)return te(e,t);var n=Object.prototype.toString.call(e).slice(8,-1);"Object"===n&&e.constructor&&(n=e.constructor.name);if("Map"===n||"Set"===n)return Array.from(e);if("Arguments"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n))return te(e,t)}(e)||function(){throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}()}function te(e,t){(null==t||t>e.length)&&(t=e.length);for(var n=0,o=new Array(t);n<t;n++)o[n]=e[n];return o}function ne(){for(var e=document.getElementsByTagName("a"),t=function(t){if(!e[t].hasAttribute("data-fslightbox"))return"continue";var n=e[t].hasAttribute("data-href")?e[t].getAttribute("data-href"):e[t].getAttribute("href");if(!n)return console.warn('The "data-fslightbox" attribute was set without the "href" attribute.'),"continue";var o=e[t].getAttribute("data-fslightbox");fsLightboxInstances[o]||(fsLightboxInstances[o]=new FsLightbox);var i=null;"#"===n.charAt(0)?((i=document.getElementById(n.substring(1))).parentElement.removeChild(i),i.removeAttribute("id")):i=n,fsLightboxInstances[o].props.sources.push(i),fsLightboxInstances[o].elements.a.push(e[t]);var s=fsLightboxInstances[o].props.sources.length-1;e[t].onclick=function(e){e.preventDefault(),fsLightboxInstances[o].open(s)},d("types","data-type"),d("autoplays","data-autoplay");for(var r=["href","data-fslightbox","data-href","data-type","data-autoplay"],a=e[t].attributes,c=fsLightboxInstances[o].props.customAttributes,l=0;l<a.length;l++)if(-1===r.indexOf(a[l].name)&&"data-"===a[l].name.substr(0,5)){c[s]||(c[s]={});var u=a[l].name.substr(5);c[s][u]=a[l].value}function d(n,i){e[t].hasAttribute(i)&&(fsLightboxInstances[o].props[n][s]=e[t].getAttribute(i))}},n=0;n<e.length;n++)t(n);var o=Object.keys(fsLightboxInstances);window.fsLightbox=fsLightboxInstances[o[o.length-1]]}window.FsLightbox=function(){var e=this;this.props={sources:[],customAttributes:[],autoplays:[],types:[],exitFullscreenOnClose:1,sourceMargin:.05,slideDistance:.3},this.data={isFullscreenOpen:!1,scrollbarWidth:0},this.isl=[],this.sourcePointerProps={downScreenX:null,isPointering:!1,isSourceDownEventTarget:!1,swipedX:0},this.stageIndexes={},this.elements={a:[],container:null,slideSwipingHoverer:null,sourceWrappersContainer:null,sources:[]},this.saw=[],this.smw=[],this.sn=function(){},this.resolve=function(t){var n=arguments.length>1&&void 0!==arguments[1]?arguments[1]:[];return n.unshift(e),K(t,ee(n))},this.collections={sourceLoadHandlers:[],sourcesRenderFunctions:[],sourceSizers:[]},this.core={globalEventsController:{},lightboxCloser:{},lightboxUpdater:{},scrollbarRecompensor:{},slideChangeFacade:{},slideIndexChanger:{},sourcesPointerDown:{},sourceDisplayFacade:{},stageManager:{},windowResizeActioner:{}},this.ap={},this.fs={},this.sws={},this.e=function(t){e.props[t]&&e.props[t](e)},$(this),this.close=function(){e.core.lightboxCloser.close&&e.core.lightboxCloser.close()}},window.fsLightboxInstances={},ne(),window.refreshFsLightbox=function(){for(var e in fsLightboxInstances){var t=fsLightboxInstances[e].props;fsLightboxInstances[e]=new FsLightbox,fsLightboxInstances[e].props=t,fsLightboxInstances[e].props.sources=[],fsLightboxInstances[e].elements.a=[]}ne()}}])}));
 
 /***/ },
 
-/***/ "./node_modules/.pnpm/lite-youtube-embed@0.4.0/node_modules/lite-youtube-embed/src/lite-yt-embed.js"
-/*!**********************************************************************************************************!*\
-  !*** ./node_modules/.pnpm/lite-youtube-embed@0.4.0/node_modules/lite-youtube-embed/src/lite-yt-embed.js ***!
-  \**********************************************************************************************************/
+/***/ 514
 () {
 
-eval("{/**\n * A lightweight youtube embed. Still should feel the same to the user, just MUCH faster to initialize and paint.\n *\n * Thx to these as the inspiration\n *   https://storage.googleapis.com/amp-vs-non-amp/youtube-lazy.html\n *   https://autoplay-youtube-player.glitch.me/\n *\n * Once built it, I also found these:\n *   https://github.com/ampproject/amphtml/blob/master/extensions/amp-youtube (👍👍)\n *   https://github.com/Daugilas/lazyYT\n *   https://github.com/vb/lazyframe\n */\nclass LiteYTEmbed extends HTMLElement {\n    connectedCallback() {\n        this.videoId = this.getAttribute('videoid');\n\n        let playBtnEl = this.querySelector('.lyt-playbtn,.lty-playbtn');\n        // A label for the button takes priority over a [playlabel] attribute on the custom-element\n        this.playLabel = (playBtnEl && playBtnEl.textContent.trim()) || this.getAttribute('playlabel') || 'Play';\n\n        this.dataset.title = this.getAttribute('title') || \"\";\n\n        /**\n         * Lo, the youtube poster image!  (aka the thumbnail, image placeholder, etc)\n         *\n         * See https://github.com/paulirish/lite-youtube-embed/blob/main/youtube-thumbnail-urls.md\n         */\n        if (!this.style.backgroundImage) {\n          this.style.backgroundImage = `url(\"https://i.ytimg.com/vi/${this.videoId}/hqdefault.jpg\")`;\n          this.upgradePosterImage();\n        }\n\n        // Set up play button, and its visually hidden label\n        if (!playBtnEl) {\n            playBtnEl = document.createElement('button');\n            playBtnEl.type = 'button';\n            // Include the mispelled 'lty-' in case it's still being used. https://github.com/paulirish/lite-youtube-embed/issues/65\n            playBtnEl.classList.add('lyt-playbtn', 'lty-playbtn');\n            this.append(playBtnEl);\n        }\n        if (!playBtnEl.textContent) {\n            const playBtnLabelEl = document.createElement('span');\n            playBtnLabelEl.className = 'lyt-visually-hidden';\n            playBtnLabelEl.textContent = this.playLabel;\n            playBtnEl.append(playBtnLabelEl);\n        }\n\n        this.addNoscriptIframe();\n\n        // for the PE pattern, change anchor's semantics to button\n        if(playBtnEl.nodeName === 'A'){\n            playBtnEl.removeAttribute('href');\n            playBtnEl.setAttribute('tabindex', '0');\n            playBtnEl.setAttribute('role', 'button');\n            // fake button needs keyboard help\n            playBtnEl.addEventListener('keydown', e => {\n                if( e.key === 'Enter' || e.key === ' ' ){\n                    e.preventDefault();\n                    this.activate();\n                }\n            });\n        }\n\n        // On hover (or tap), warm up the TCP connections we're (likely) about to use.\n        this.addEventListener('pointerover', LiteYTEmbed.warmConnections, {once: true});\n        this.addEventListener('focusin', LiteYTEmbed.warmConnections, {once: true});\n\n        // Once the user clicks, add the real iframe and drop our play button\n        // TODO: In the future we could be like amp-youtube and silently swap in the iframe during idle time\n        //   We'd want to only do this for in-viewport or near-viewport ones: https://github.com/ampproject/amphtml/pull/5003\n        this.addEventListener('click', this.activate);\n\n        // iPhone and iPad Safari need the YouTube iframe loaded before the tap.\n        // iPad Safari may identify as a Mac, so check its touch capability too.\n        const isMobileSafari = navigator.vendor.includes('Apple') &&\n            !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) &&\n            (/^iP/.test(navigator.platform) ||\n                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));\n\n        // Keep the existing Player API path for other Apple and mobile browsers,\n        // and for callers requesting access to the player through [js-api].\n        this.playbackMode = isMobileSafari ? 'prepared' :\n            this.hasAttribute('js-api') || navigator.vendor.includes('Apple') || navigator.userAgent.includes('Mobi') ? 'api' : 'basic';\n\n        if (this.playbackMode === 'prepared') {\n            this.prepareYTPlayerIframe(playBtnEl);\n        }\n    }\n\n    /**\n     * Add a \u003clink rel={preload | preconnect} ...> to the head\n     */\n    static addPrefetch(kind, url, as) {\n        const linkEl = document.createElement('link');\n        linkEl.rel = kind;\n        linkEl.href = url;\n        if (as) {\n            linkEl.as = as;\n        }\n        document.head.append(linkEl);\n    }\n\n    /**\n     * Begin pre-connecting to warm up the iframe load\n     * Since the embed's network requests load within its iframe,\n     *   preload/prefetch'ing them outside the iframe will only cause double-downloads.\n     * So, the best we can do is warm up a few connections to origins that are in the critical path.\n     *\n     * Maybe `\u003clink rel=preload as=document>` would work, but it's unsupported: http://crbug.com/593267\n     * But TBH, I don't think it'll happen soon with Site Isolation and split caches adding serious complexity.\n     */\n    static warmConnections() {\n        if (LiteYTEmbed.preconnected) return;\n\n        // The iframe document and most of its subresources come right off youtube.com\n        LiteYTEmbed.addPrefetch('preconnect', 'https://www.youtube-nocookie.com');\n        // The botguard script is fetched off from google.com\n        LiteYTEmbed.addPrefetch('preconnect', 'https://www.google.com');\n\n        // Not certain if these ad related domains are in the critical path. Could verify with domain-specific throttling.\n        LiteYTEmbed.addPrefetch('preconnect', 'https://googleads.g.doubleclick.net');\n        LiteYTEmbed.addPrefetch('preconnect', 'https://static.doubleclick.net');\n\n        LiteYTEmbed.preconnected = true;\n    }\n\n    static loadYTPlayerApi() {\n        if (LiteYTEmbed.ytApiPromise) return LiteYTEmbed.ytApiPromise;\n\n        LiteYTEmbed.ytApiPromise = new Promise((res, rej) => {\n            if (window.YT && window.YT.ready) {\n                YT.ready(res);\n                return;\n            }\n            var el = document.createElement('script');\n            el.src = 'https://www.youtube.com/iframe_api';\n            el.async = true;\n            el.onload = _ => {\n                YT.ready(res);\n            };\n            el.onerror = rej;\n            document.head.append(el);\n        }).catch(error => {\n            LiteYTEmbed.ytApiPromise = null;\n            throw error;\n        });\n        return LiteYTEmbed.ytApiPromise;\n    }\n\n    prepareYTPlayerIframe(playBtnEl) {\n        const iframeEl = this.createBasicIframe();\n        const params = this.getParams();\n        params.set('autoplay', '0');\n        params.set('enablejsapi', '1');\n        params.set('origin', location.origin);\n        iframeEl.src = `https://www.youtube.com/embed/${encodeURIComponent(this.videoId)}?${params}`;\n\n        this.setAttribute('aria-busy', 'true');\n        playBtnEl.inert = true;\n        this.append(iframeEl);\n\n        let timeoutId;\n        const playerReady = LiteYTEmbed.loadYTPlayerApi().then(() => {\n            if (!iframeEl.isConnected) return;\n            return new Promise(resolve => {\n                new YT.Player(iframeEl, {\n                    events: { onReady: event => resolve(event.target) }\n                });\n            });\n        });\n        const timeout = new Promise((_, reject) => {\n            timeoutId = setTimeout(() => reject(new Error('YouTube player load timed out')), 60000);\n        });\n        this.preparedPromise = Promise.race([playerReady, timeout]).then(player => {\n            this.preparedPlayer = player;\n        }).catch(() => {\n            // Keep the poster usable if the early YouTube request is blocked.\n            iframeEl.remove();\n            this.playbackMode = this.hasAttribute('js-api') ? 'api' : 'basic';\n        }).finally(() => {\n            clearTimeout(timeoutId);\n            this.removeAttribute('aria-busy');\n            playBtnEl.inert = false;\n        });\n    }\n\n    /** Return the YT Player API instance. (Public L-YT-E API) */\n    async getYTPlayer() {\n        if(!this.playerPromise) {\n            if (this.preparedPromise) await this.preparedPromise;\n            await this.activate();\n        }\n\n        return this.playerPromise;\n    }\n\n    async addYTPlayerIframe() {\n        await LiteYTEmbed.loadYTPlayerApi();\n\n        const videoPlaceholderEl = document.createElement('div')\n        this.append(videoPlaceholderEl);\n\n        const paramsObj = Object.fromEntries(this.getParams().entries());\n\n        return new Promise(resolve => {\n            const player = new YT.Player(videoPlaceholderEl, {\n                width: '100%',\n                videoId: this.videoId,\n                playerVars: paramsObj,\n                events: {\n                    onReady: event => {\n                        event.target.playVideo();\n                        resolve(player);\n                    }\n                }\n            });\n        });\n    }\n\n    // Add the iframe within \u003cnoscript> for indexability discoverability. See https://github.com/paulirish/lite-youtube-embed/issues/105\n    addNoscriptIframe() {\n        const iframeEl = this.createBasicIframe();\n        const noscriptEl = document.createElement('noscript');\n        // Appending into noscript isn't equivalant for mysterious reasons: https://html.spec.whatwg.org/multipage/scripting.html#the-noscript-element\n        noscriptEl.innerHTML = iframeEl.outerHTML;\n        this.append(noscriptEl);\n    }\n\n    getParams() {\n        const params = new URLSearchParams(this.getAttribute('params') || []);\n        params.append('autoplay', '1');\n        params.append('playsinline', '1');\n        return params;\n    }\n\n    async activate(){\n        if (this.classList.contains('lyt-activated')) return;\n        if (this.playbackMode === 'prepared' && !this.preparedPlayer) return;\n        this.classList.add('lyt-activated');\n\n        if (this.playbackMode === 'prepared') {\n            this.playerPromise = Promise.resolve(this.preparedPlayer);\n            this.preparedPlayer.playVideo();\n            return this.playerPromise;\n        }\n\n        if (this.playbackMode === 'api') {\n            return this.playerPromise = this.addYTPlayerIframe();\n        }\n\n        const iframeEl = this.createBasicIframe();\n        this.append(iframeEl);\n\n        // Set focus for a11y\n        iframeEl.focus();\n    }\n\n    createBasicIframe(){\n        const iframeEl = document.createElement('iframe');\n        iframeEl.width = 560;\n        iframeEl.height = 315;\n        // No encoding necessary as [title] is safe. https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#:~:text=Safe%20HTML%20Attributes%20include\n        iframeEl.title = this.playLabel;\n        iframeEl.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';\n        iframeEl.allowFullscreen = true;\n        // Required by Youtube to fix Error 153\n        iframeEl.referrerPolicy = 'strict-origin-when-cross-origin';\n        // AFAIK, the encoding here isn't necessary for XSS, but we'll do it only because this is a URL\n        // https://stackoverflow.com/q/64959723/89484\n        iframeEl.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(this.videoId)}?${this.getParams().toString()}`;\n        return iframeEl;\n    }\n\n    /**\n     * In the spirit of the `lowsrc` attribute and progressive JPEGs, we'll upgrade the reliable\n     * poster image to a higher resolution one, if it's available.\n     * Interestingly this sddefault webp is often smaller in filesize, but we will still attempt it second\n     * because getting _an_ image in front of the user if our first priority.\n     *\n     * See https://github.com/paulirish/lite-youtube-embed/blob/main/youtube-thumbnail-urls.md for more details\n     */\n    upgradePosterImage() {\n         // Defer to reduce network contention.\n        setTimeout(() => {\n            const webpUrl = `https://i.ytimg.com/vi_webp/${this.videoId}/sddefault.webp`;\n            const img = new Image();\n            img.fetchPriority = 'low'; // low priority to reduce network contention\n            img.referrerpolicy = 'origin'; // Not 100% sure it's needed, but https://github.com/ampproject/amphtml/pull/3940\n            img.src = webpUrl;\n            img.onload = e => {\n                // A pretty ugly hack since onerror won't fire on YouTube image 404. This is (probably) due to\n                // Youtube's style of returning data even with a 404 status. That data is a 120x90 placeholder image.\n                // … per \"annoying yt 404 behavior\" in the .md\n                const noAvailablePoster = e.target.naturalHeight == 90 && e.target.naturalWidth == 120;\n                if (noAvailablePoster) return;\n\n                this.style.backgroundImage = `url(\"${webpUrl}\")`;\n            }\n        }, 100);\n    }\n}\n// Register custom element\nif (!customElements.get('lite-youtube')) {\n    customElements.define('lite-youtube', LiteYTEmbed);\n}\n\n\n//# sourceURL=webpack://theme-raed/./node_modules/.pnpm/lite-youtube-embed@0.4.0/node_modules/lite-youtube-embed/src/lite-yt-embed.js?\n}");
+/**
+ * A lightweight youtube embed. Still should feel the same to the user, just MUCH faster to initialize and paint.
+ *
+ * Thx to these as the inspiration
+ *   https://storage.googleapis.com/amp-vs-non-amp/youtube-lazy.html
+ *   https://autoplay-youtube-player.glitch.me/
+ *
+ * Once built it, I also found these:
+ *   https://github.com/ampproject/amphtml/blob/master/extensions/amp-youtube (👍👍)
+ *   https://github.com/Daugilas/lazyYT
+ *   https://github.com/vb/lazyframe
+ */
+class LiteYTEmbed extends HTMLElement {
+    connectedCallback() {
+        this.videoId = this.getAttribute('videoid');
 
-/***/ },
+        let playBtnEl = this.querySelector('.lyt-playbtn,.lty-playbtn');
+        // A label for the button takes priority over a [playlabel] attribute on the custom-element
+        this.playLabel = (playBtnEl && playBtnEl.textContent.trim()) || this.getAttribute('playlabel') || 'Play';
 
-/***/ "./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/core/index.js"
-/*!*****************************************************************************************!*\
-  !*** ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/core/index.js ***!
-  \*****************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+        this.dataset.title = this.getAttribute('title') || "";
 
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   \"default\": () => (__WEBPACK_DEFAULT_EXPORT__)\n/* harmony export */ });\n/* harmony import */ var _modules_match_media_toggler_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../modules/match-media-toggler/index */ \"./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/match-media-toggler/index.js\");\n/* harmony import */ var _modules_sliding_panels_navigation_index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../modules/sliding-panels-navigation/index */ \"./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/sliding-panels-navigation/index.js\");\n/* harmony import */ var _modules_offcanvas_drawer_index__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../modules/offcanvas-drawer/index */ \"./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/offcanvas-drawer/index.js\");\n\n\n\n/**\n * Class for a lightweight mobile menu.\n */\nvar MmenuLight = /** @class */ (function () {\n    /**\n     * Create a lightweight mobile menu.\n     *\n     * @param {HTMLElement} menu                HTML element for the menu.\n     * @param {string}      [mediaQuery='all']  Media queury to match for the menu.\n     */\n    function MmenuLight(menu, mediaQuery) {\n        if (mediaQuery === void 0) { mediaQuery = 'all'; }\n        //  Store the menu node.\n        this.menu = menu;\n        //  Create the toggler instance.\n        this.toggler = new _modules_match_media_toggler_index__WEBPACK_IMPORTED_MODULE_0__[\"default\"](mediaQuery);\n    }\n    /**\n     * Add navigation for the menu.\n     *\n     * @param {object} options Options for the navigation.\n     */\n    MmenuLight.prototype.navigation = function (options) {\n        var _this = this;\n        //  Only needs to be done ones.\n        if (!this.navigator) {\n            options = options || {};\n            var _a = options.title, title = _a === void 0 ? 'Menu' : _a, _b = options.selectedClass, selectedClass = _b === void 0 ? 'Selected' : _b, _c = options.slidingSubmenus, slidingSubmenus = _c === void 0 ? true : _c, _d = options.theme, theme = _d === void 0 ? 'light' : _d;\n            this.navigator = new _modules_sliding_panels_navigation_index__WEBPACK_IMPORTED_MODULE_1__[\"default\"](this.menu, title, selectedClass, slidingSubmenus, theme);\n            //  En-/disable\n            this.toggler.add(function () { return _this.menu.classList.add(_this.navigator.prefix); }, function () { return _this.menu.classList.remove(_this.navigator.prefix); });\n        }\n        return this.navigator;\n    };\n    /**\n     * Add off-canvas behavior to the menu.\n     *\n     * @param {object} options Options for the off-canvas drawer.\n     */\n    MmenuLight.prototype.offcanvas = function (options) {\n        var _this = this;\n        //  Only needs to be done ones.\n        if (!this.drawer) {\n            options = options || {};\n            var _a = options.position, position = _a === void 0 ? 'left' : _a;\n            this.drawer = new _modules_offcanvas_drawer_index__WEBPACK_IMPORTED_MODULE_2__[\"default\"](null, position);\n            /** Original location in the DOM for the menu. */\n            var orgLocation_1 = document.createComment('original menu location');\n            this.menu.after(orgLocation_1);\n            //  En-/disable\n            this.toggler.add(function () {\n                // Move the menu to the drawer.\n                _this.drawer.content.append(_this.menu);\n            }, function () {\n                // Close the drawer.\n                _this.drawer.close();\n                // Move the menu to the original position.\n                orgLocation_1.after(_this.menu);\n            });\n        }\n        return this.drawer;\n    };\n    return MmenuLight;\n}());\n/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (MmenuLight);\n\n\n//# sourceURL=webpack://theme-raed/./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/core/index.js?\n}");
+        /**
+         * Lo, the youtube poster image!  (aka the thumbnail, image placeholder, etc)
+         *
+         * See https://github.com/paulirish/lite-youtube-embed/blob/main/youtube-thumbnail-urls.md
+         */
+        if (!this.style.backgroundImage) {
+          this.style.backgroundImage = `url("https://i.ytimg.com/vi/${this.videoId}/hqdefault.jpg")`;
+          this.upgradePosterImage();
+        }
 
-/***/ },
+        // Set up play button, and its visually hidden label
+        if (!playBtnEl) {
+            playBtnEl = document.createElement('button');
+            playBtnEl.type = 'button';
+            // Include the mispelled 'lty-' in case it's still being used. https://github.com/paulirish/lite-youtube-embed/issues/65
+            playBtnEl.classList.add('lyt-playbtn', 'lty-playbtn');
+            this.append(playBtnEl);
+        }
+        if (!playBtnEl.textContent) {
+            const playBtnLabelEl = document.createElement('span');
+            playBtnLabelEl.className = 'lyt-visually-hidden';
+            playBtnLabelEl.textContent = this.playLabel;
+            playBtnEl.append(playBtnLabelEl);
+        }
 
-/***/ "./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/helpers.js"
-/*!**********************************************************************************************!*\
-  !*** ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/helpers.js ***!
-  \**********************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+        this.addNoscriptIframe();
 
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   $: () => (/* binding */ $),\n/* harmony export */   r: () => (/* binding */ r)\n/* harmony export */ });\n/**\n * Convert a list to an array.\n *\n * @param \t{NodeList|HTMLCollection} list \tThe list or collection to convert into an array.\n * @return\t{array}\t\t\t\t\t\t\tThe array.\n */\nvar r = function (list) {\n    return Array.prototype.slice.call(list);\n};\n/**\n * Find elements in the given context.\n *\n * @param \t{string}\t\tselector\t\t\tThe query selector to search for.\n * @param \t{HTMLElement}\t[context=document]\tThe context to search in.\n * @return\t{HTMLElement[]}\t\t\t\t\t\tThe found list of elements.\n */\nvar $ = function (selector, context) {\n    return r((context || document).querySelectorAll(selector));\n};\n\n\n//# sourceURL=webpack://theme-raed/./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/helpers.js?\n}");
+        // for the PE pattern, change anchor's semantics to button
+        if(playBtnEl.nodeName === 'A'){
+            playBtnEl.removeAttribute('href');
+            playBtnEl.setAttribute('tabindex', '0');
+            playBtnEl.setAttribute('role', 'button');
+            // fake button needs keyboard help
+            playBtnEl.addEventListener('keydown', e => {
+                if( e.key === 'Enter' || e.key === ' ' ){
+                    e.preventDefault();
+                    this.activate();
+                }
+            });
+        }
 
-/***/ },
+        // On hover (or tap), warm up the TCP connections we're (likely) about to use.
+        this.addEventListener('pointerover', LiteYTEmbed.warmConnections, {once: true});
+        this.addEventListener('focusin', LiteYTEmbed.warmConnections, {once: true});
 
-/***/ "./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/match-media-toggler/index.js"
-/*!****************************************************************************************************************!*\
-  !*** ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/match-media-toggler/index.js ***!
-  \****************************************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+        // Once the user clicks, add the real iframe and drop our play button
+        // TODO: In the future we could be like amp-youtube and silently swap in the iframe during idle time
+        //   We'd want to only do this for in-viewport or near-viewport ones: https://github.com/ampproject/amphtml/pull/5003
+        this.addEventListener('click', this.activate);
 
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   \"default\": () => (__WEBPACK_DEFAULT_EXPORT__)\n/* harmony export */ });\n/**\n * Class for a match media toggler.\n */\nvar MmToggler = /** @class */ (function () {\n    /**\n     * Create the match media.\n     *\n     * @param {string} mediaquery Media query to use.\n     */\n    function MmToggler(mediaquery) {\n        var _this = this;\n        this.listener = function (evnt) {\n            (evnt.matches ? _this.matchFns : _this.unmatchFns).forEach(function (listener) {\n                listener();\n            });\n        };\n        this.toggler = window.matchMedia(mediaquery);\n        this.toggler.addListener(this.listener);\n        this.matchFns = [];\n        this.unmatchFns = [];\n    }\n    /**\n     * Add a function to the list,\n     * also fires the added function.\n     *\n     * @param {Function} match      Function to fire when the media query matches.\n     * @param {Function} unmatch    Function to fire when the media query does not match.\n     */\n    MmToggler.prototype.add = function (match, unmatch) {\n        this.matchFns.push(match);\n        this.unmatchFns.push(unmatch);\n        (this.toggler.matches ? match : unmatch)();\n    };\n    return MmToggler;\n}());\n/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (MmToggler);\n\n\n//# sourceURL=webpack://theme-raed/./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/match-media-toggler/index.js?\n}");
+        // iPhone and iPad Safari need the YouTube iframe loaded before the tap.
+        // iPad Safari may identify as a Mac, so check its touch capability too.
+        const isMobileSafari = navigator.vendor.includes('Apple') &&
+            !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) &&
+            (/^iP/.test(navigator.platform) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
-/***/ },
+        // Keep the existing Player API path for other Apple and mobile browsers,
+        // and for callers requesting access to the player through [js-api].
+        this.playbackMode = isMobileSafari ? 'prepared' :
+            this.hasAttribute('js-api') || navigator.vendor.includes('Apple') || navigator.userAgent.includes('Mobi') ? 'api' : 'basic';
 
-/***/ "./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/offcanvas-drawer/index.js"
-/*!*************************************************************************************************************!*\
-  !*** ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/offcanvas-drawer/index.js ***!
-  \*************************************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+        if (this.playbackMode === 'prepared') {
+            this.prepareYTPlayerIframe(playBtnEl);
+        }
+    }
 
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   \"default\": () => (__WEBPACK_DEFAULT_EXPORT__)\n/* harmony export */ });\nvar prefix = 'mm-ocd';\n/**\n * Class for off-canvas behavior.\n */\nvar MmOffCanvasDrawer = /** @class */ (function () {\n    /**\n     * Class for off-canvas drawer.\n     *\n     * @param {HTMLElement} [node]          The element to put in the drawer.\n     * @param {String}      [position=left] The position of the drawer, can be \"left\" or \"right\".\n     */\n    function MmOffCanvasDrawer(node, position) {\n        var _this = this;\n        if (node === void 0) { node = null; }\n        //  Create the wrapper.\n        this.wrapper = document.createElement('div');\n        this.wrapper.classList.add(\"\" + prefix);\n        this.wrapper.classList.add(prefix + \"--\" + position);\n        //  Create the drawer.\n        this.content = document.createElement('div');\n        this.content.classList.add(prefix + \"__content\");\n        this.wrapper.append(this.content);\n        //  Create the backdrop.\n        this.backdrop = document.createElement('div');\n        this.backdrop.classList.add(prefix + \"__backdrop\");\n        this.wrapper.append(this.backdrop);\n        //  Add the nodes to the \u003cbody>.\n        document.body.append(this.wrapper);\n        if (node) {\n            this.content.append(node);\n        }\n        //  Click the backdrop.\n        var close = function (evnt) {\n            _this.close();\n            evnt.stopImmediatePropagation();\n        };\n        this.backdrop.addEventListener('touchstart', close, { passive: true });\n        this.backdrop.addEventListener('mousedown', close, { passive: true });\n    }\n    Object.defineProperty(MmOffCanvasDrawer.prototype, \"prefix\", {\n        /** Prefix for the class. */\n        get: function () {\n            return prefix;\n        },\n        enumerable: false,\n        configurable: true\n    });\n    /**\n     * Open the drawer.\n     */\n    MmOffCanvasDrawer.prototype.open = function () {\n        this.wrapper.classList.add(prefix + \"--open\");\n        document.body.classList.add(prefix + \"-opened\");\n    };\n    /**\n     * Close the drawer.\n     */\n    MmOffCanvasDrawer.prototype.close = function () {\n        this.wrapper.classList.remove(prefix + \"--open\");\n        document.body.classList.remove(prefix + \"-opened\");\n    };\n    return MmOffCanvasDrawer;\n}());\n/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (MmOffCanvasDrawer);\n\n\n//# sourceURL=webpack://theme-raed/./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/offcanvas-drawer/index.js?\n}");
+    /**
+     * Add a <link rel={preload | preconnect} ...> to the head
+     */
+    static addPrefetch(kind, url, as) {
+        const linkEl = document.createElement('link');
+        linkEl.rel = kind;
+        linkEl.href = url;
+        if (as) {
+            linkEl.as = as;
+        }
+        document.head.append(linkEl);
+    }
 
-/***/ },
+    /**
+     * Begin pre-connecting to warm up the iframe load
+     * Since the embed's network requests load within its iframe,
+     *   preload/prefetch'ing them outside the iframe will only cause double-downloads.
+     * So, the best we can do is warm up a few connections to origins that are in the critical path.
+     *
+     * Maybe `<link rel=preload as=document>` would work, but it's unsupported: http://crbug.com/593267
+     * But TBH, I don't think it'll happen soon with Site Isolation and split caches adding serious complexity.
+     */
+    static warmConnections() {
+        if (LiteYTEmbed.preconnected) return;
 
-/***/ "./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/sliding-panels-navigation/index.js"
-/*!**********************************************************************************************************************!*\
-  !*** ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/sliding-panels-navigation/index.js ***!
-  \**********************************************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+        // The iframe document and most of its subresources come right off youtube.com
+        LiteYTEmbed.addPrefetch('preconnect', 'https://www.youtube-nocookie.com');
+        // The botguard script is fetched off from google.com
+        LiteYTEmbed.addPrefetch('preconnect', 'https://www.google.com');
 
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   \"default\": () => (__WEBPACK_DEFAULT_EXPORT__)\n/* harmony export */ });\n/* harmony import */ var _helpers__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../helpers */ \"./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/helpers.js\");\n\nvar prefix = 'mm-spn';\n/**\n * Class for navigating in a mobile menu.\n */\nvar MmSlidingPanelsNavigation = /** @class */ (function () {\n    /**\n     * Class for navigating in a mobile menu.\n     *\n     * @param {HTMLElement} node            HTMLElement for the menu.\n     * @param {string}      title           The title for the menu.\n     * @param {string}      selectedClass   The class for selected listitems.\n     * @param {boolean}     slidingSubmenus Whether or not to use sliding submenus.\n     * @param {string}      theme           The color scheme for the menu.\n     */\n    function MmSlidingPanelsNavigation(node, title, selectedClass, slidingSubmenus, theme) {\n        this.node = node;\n        this.title = title;\n        this.slidingSubmenus = slidingSubmenus;\n        this.selectedClass = selectedClass;\n        //  Add classname.\n        this.node.classList.add(prefix);\n        this.node.classList.add(prefix + \"--\" + theme);\n        this.node.classList.add(prefix + \"--\" + (this.slidingSubmenus ? 'navbar' : 'vertical'));\n        this._setSelectedl();\n        this._initAnchors();\n    }\n    Object.defineProperty(MmSlidingPanelsNavigation.prototype, \"prefix\", {\n        /** Prefix for the class. */\n        get: function () {\n            return prefix;\n        },\n        enumerable: false,\n        configurable: true\n    });\n    /**\n     * Open the given panel.\n     *\n     * @param {HTMLElement} panel Panel to open.\n     */\n    MmSlidingPanelsNavigation.prototype.openPanel = function (panel) {\n        /** Parent LI for the panel.  */\n        var listitem = panel.parentElement;\n        //  Sliding submenus\n        if (this.slidingSubmenus) {\n            /** Title above the panel to open. */\n            var title_1 = panel.dataset.mmSpnTitle;\n            //  Opening the main level UL.\n            if (listitem === this.node) {\n                this.node.classList.add(prefix + \"--main\");\n            }\n            //  Opening a sub level UL.\n            else {\n                this.node.classList.remove(prefix + \"--main\");\n                //  Find title from parent LI.\n                if (!title_1) {\n                    (0,_helpers__WEBPACK_IMPORTED_MODULE_0__.r)(listitem.children).forEach(function (child) {\n                        if (child.matches('a, span')) {\n                            title_1 = child.textContent;\n                        }\n                    });\n                }\n            }\n            //  Use the default title.\n            if (!title_1) {\n                title_1 = this.title;\n            }\n            //  Set the title.\n            this.node.dataset.mmSpnTitle = title_1;\n            //  Unset all panels from being opened and parent.\n            (0,_helpers__WEBPACK_IMPORTED_MODULE_0__.$)(\".\" + prefix + \"--open\", this.node).forEach(function (open) {\n                open.classList.remove(prefix + \"--open\");\n                open.classList.remove(prefix + \"--parent\");\n            });\n            //  Set the current panel as being opened.\n            panel.classList.add(prefix + \"--open\");\n            panel.classList.remove(prefix + \"--parent\");\n            //  Set all parent panels as being parent.\n            var parent_1 = panel.parentElement.closest('ul');\n            while (parent_1) {\n                parent_1.classList.add(prefix + \"--open\");\n                parent_1.classList.add(prefix + \"--parent\");\n                parent_1 = parent_1.parentElement.closest('ul');\n            }\n        }\n        //  Vertical submenus\n        else {\n            /** Whether or not the panel is currently opened. */\n            var isOpened = panel.matches(\".\" + prefix + \"--open\");\n            //  Unset all panels from being opened and parent.\n            (0,_helpers__WEBPACK_IMPORTED_MODULE_0__.$)(\".\" + prefix + \"--open\", this.node).forEach(function (open) {\n                open.classList.remove(prefix + \"--open\");\n            });\n            //  Toggle the current panel.\n            panel.classList[isOpened ? 'remove' : 'add'](prefix + \"--open\");\n            //  Set all parent panels as being opened.\n            var parent_2 = panel.parentElement.closest('ul');\n            while (parent_2) {\n                parent_2.classList.add(prefix + \"--open\");\n                parent_2 = parent_2.parentElement.closest('ul');\n            }\n        }\n    };\n    /**\n     * Initiate the selected listitem / open the current panel.\n     */\n    MmSlidingPanelsNavigation.prototype._setSelectedl = function () {\n        /** All selected LIs. */\n        var listitems = (0,_helpers__WEBPACK_IMPORTED_MODULE_0__.$)('.' + this.selectedClass, this.node);\n        /** The last selected LI. */\n        var listitem = listitems[listitems.length - 1];\n        /** The opened UL. */\n        var panel = null;\n        if (listitem) {\n            panel = listitem.closest('ul');\n        }\n        if (!panel) {\n            panel = this.node.querySelector('ul');\n        }\n        this.openPanel(panel);\n    };\n    /**\n     * Initialize the click event handlers.\n     */\n    MmSlidingPanelsNavigation.prototype._initAnchors = function () {\n        var _this = this;\n        /**\n         * Clicking an A in the menu: prevent bubbling up to the LI.\n         *\n         * @param   {HTMLElement}    target The clicked element.\n         * @return  {boolean}       handled Whether or not the event was handled.\n         */\n        var clickAnchor = function (target) {\n            if (target.matches('a')) {\n                return true;\n            }\n            return false;\n        };\n        /**\n         * Click a LI or SPAN in the menu: open its submenu (if present).\n         *\n         * @param   {HTMLElement}    target The clicked element.\n         * @return  {boolean}               Whether or not the event was handled.\n         */\n        var openSubmenu = function (target) {\n            /** Parent listitem for the submenu.  */\n            var listitem;\n            //  Find the parent listitem.\n            if (target.closest('span')) {\n                listitem = target.parentElement;\n            }\n            else if (target.closest('li')) {\n                listitem = target;\n            }\n            else {\n                listitem = false;\n            }\n            if (listitem) {\n                (0,_helpers__WEBPACK_IMPORTED_MODULE_0__.r)(listitem.children).forEach(function (panel) {\n                    if (panel.matches('ul')) {\n                        _this.openPanel(panel);\n                    }\n                });\n                return true;\n            }\n            return false;\n        };\n        /**\n         * Click the menu (the navbar): close the last opened submenu.\n         *\n         * @param   {HTMLElement}    target The clicked element.\n         * @return  {boolean}               Whether or not the event was handled.\n         */\n        var closeSubmenu = function (target) {\n            /** The opened ULs. */\n            var panels = (0,_helpers__WEBPACK_IMPORTED_MODULE_0__.$)(\".\" + prefix + \"--open\", target);\n            /** The last opened UL. */\n            var panel = panels[panels.length - 1];\n            if (panel) {\n                /** The second to last opened UL. */\n                var parent_3 = panel.parentElement.closest('ul');\n                if (parent_3) {\n                    _this.openPanel(parent_3);\n                    return true;\n                }\n            }\n            return false;\n        };\n        this.node.addEventListener('click', function (evnt) {\n            var target = evnt.target;\n            var handled = false;\n            handled = handled || clickAnchor(target);\n            handled = handled || openSubmenu(target);\n            handled = handled || closeSubmenu(target);\n            if (handled) {\n                evnt.stopImmediatePropagation();\n            }\n        });\n    };\n    return MmSlidingPanelsNavigation;\n}());\n/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (MmSlidingPanelsNavigation);\n\n\n//# sourceURL=webpack://theme-raed/./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/sliding-panels-navigation/index.js?\n}");
+        // Not certain if these ad related domains are in the critical path. Could verify with domain-specific throttling.
+        LiteYTEmbed.addPrefetch('preconnect', 'https://googleads.g.doubleclick.net');
+        LiteYTEmbed.addPrefetch('preconnect', 'https://static.doubleclick.net');
 
-/***/ },
+        LiteYTEmbed.preconnected = true;
+    }
 
-/***/ "./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/src/mmenu-light.js"
-/*!******************************************************************************************!*\
-  !*** ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/src/mmenu-light.js ***!
-  \******************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+    static loadYTPlayerApi() {
+        if (LiteYTEmbed.ytApiPromise) return LiteYTEmbed.ytApiPromise;
 
-"use strict";
-eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   \"default\": () => (__WEBPACK_DEFAULT_EXPORT__)\n/* harmony export */ });\n/* harmony import */ var _esm_core_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../esm/core/index */ \"./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/core/index.js\");\n/*!\n * Mmenu Light\n * mmenujs.com/mmenu-light\n *\n * Copyright (c) Fred Heusschen\n * www.frebsite.nl\n *\n * License: CC-BY-4.0\n * http://creativecommons.org/licenses/by/4.0/\n */\n\n//\tThe module\n\n\n//  Export module\n/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_esm_core_index__WEBPACK_IMPORTED_MODULE_0__[\"default\"]);\n\n//\tGlobal namespace\nwindow.MmenuLight = _esm_core_index__WEBPACK_IMPORTED_MODULE_0__[\"default\"];\n\n\n//# sourceURL=webpack://theme-raed/./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/src/mmenu-light.js?\n}");
+        LiteYTEmbed.ytApiPromise = new Promise((res, rej) => {
+            if (window.YT && window.YT.ready) {
+                YT.ready(res);
+                return;
+            }
+            var el = document.createElement('script');
+            el.src = 'https://www.youtube.com/iframe_api';
+            el.async = true;
+            el.onload = _ => {
+                YT.ready(res);
+            };
+            el.onerror = rej;
+            document.head.append(el);
+        }).catch(error => {
+            LiteYTEmbed.ytApiPromise = null;
+            throw error;
+        });
+        return LiteYTEmbed.ytApiPromise;
+    }
+
+    prepareYTPlayerIframe(playBtnEl) {
+        const iframeEl = this.createBasicIframe();
+        const params = this.getParams();
+        params.set('autoplay', '0');
+        params.set('enablejsapi', '1');
+        params.set('origin', location.origin);
+        iframeEl.src = `https://www.youtube.com/embed/${encodeURIComponent(this.videoId)}?${params}`;
+
+        this.setAttribute('aria-busy', 'true');
+        playBtnEl.inert = true;
+        this.append(iframeEl);
+
+        let timeoutId;
+        const playerReady = LiteYTEmbed.loadYTPlayerApi().then(() => {
+            if (!iframeEl.isConnected) return;
+            return new Promise(resolve => {
+                new YT.Player(iframeEl, {
+                    events: { onReady: event => resolve(event.target) }
+                });
+            });
+        });
+        const timeout = new Promise((_, reject) => {
+            timeoutId = setTimeout(() => reject(new Error('YouTube player load timed out')), 60000);
+        });
+        this.preparedPromise = Promise.race([playerReady, timeout]).then(player => {
+            this.preparedPlayer = player;
+        }).catch(() => {
+            // Keep the poster usable if the early YouTube request is blocked.
+            iframeEl.remove();
+            this.playbackMode = this.hasAttribute('js-api') ? 'api' : 'basic';
+        }).finally(() => {
+            clearTimeout(timeoutId);
+            this.removeAttribute('aria-busy');
+            playBtnEl.inert = false;
+        });
+    }
+
+    /** Return the YT Player API instance. (Public L-YT-E API) */
+    async getYTPlayer() {
+        if(!this.playerPromise) {
+            if (this.preparedPromise) await this.preparedPromise;
+            await this.activate();
+        }
+
+        return this.playerPromise;
+    }
+
+    async addYTPlayerIframe() {
+        await LiteYTEmbed.loadYTPlayerApi();
+
+        const videoPlaceholderEl = document.createElement('div')
+        this.append(videoPlaceholderEl);
+
+        const paramsObj = Object.fromEntries(this.getParams().entries());
+
+        return new Promise(resolve => {
+            const player = new YT.Player(videoPlaceholderEl, {
+                width: '100%',
+                videoId: this.videoId,
+                playerVars: paramsObj,
+                events: {
+                    onReady: event => {
+                        event.target.playVideo();
+                        resolve(player);
+                    }
+                }
+            });
+        });
+    }
+
+    // Add the iframe within <noscript> for indexability discoverability. See https://github.com/paulirish/lite-youtube-embed/issues/105
+    addNoscriptIframe() {
+        const iframeEl = this.createBasicIframe();
+        const noscriptEl = document.createElement('noscript');
+        // Appending into noscript isn't equivalant for mysterious reasons: https://html.spec.whatwg.org/multipage/scripting.html#the-noscript-element
+        noscriptEl.innerHTML = iframeEl.outerHTML;
+        this.append(noscriptEl);
+    }
+
+    getParams() {
+        const params = new URLSearchParams(this.getAttribute('params') || []);
+        params.append('autoplay', '1');
+        params.append('playsinline', '1');
+        return params;
+    }
+
+    async activate(){
+        if (this.classList.contains('lyt-activated')) return;
+        if (this.playbackMode === 'prepared' && !this.preparedPlayer) return;
+        this.classList.add('lyt-activated');
+
+        if (this.playbackMode === 'prepared') {
+            this.playerPromise = Promise.resolve(this.preparedPlayer);
+            this.preparedPlayer.playVideo();
+            return this.playerPromise;
+        }
+
+        if (this.playbackMode === 'api') {
+            return this.playerPromise = this.addYTPlayerIframe();
+        }
+
+        const iframeEl = this.createBasicIframe();
+        this.append(iframeEl);
+
+        // Set focus for a11y
+        iframeEl.focus();
+    }
+
+    createBasicIframe(){
+        const iframeEl = document.createElement('iframe');
+        iframeEl.width = 560;
+        iframeEl.height = 315;
+        // No encoding necessary as [title] is safe. https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#:~:text=Safe%20HTML%20Attributes%20include
+        iframeEl.title = this.playLabel;
+        iframeEl.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+        iframeEl.allowFullscreen = true;
+        // Required by Youtube to fix Error 153
+        iframeEl.referrerPolicy = 'strict-origin-when-cross-origin';
+        // AFAIK, the encoding here isn't necessary for XSS, but we'll do it only because this is a URL
+        // https://stackoverflow.com/q/64959723/89484
+        iframeEl.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(this.videoId)}?${this.getParams().toString()}`;
+        return iframeEl;
+    }
+
+    /**
+     * In the spirit of the `lowsrc` attribute and progressive JPEGs, we'll upgrade the reliable
+     * poster image to a higher resolution one, if it's available.
+     * Interestingly this sddefault webp is often smaller in filesize, but we will still attempt it second
+     * because getting _an_ image in front of the user if our first priority.
+     *
+     * See https://github.com/paulirish/lite-youtube-embed/blob/main/youtube-thumbnail-urls.md for more details
+     */
+    upgradePosterImage() {
+         // Defer to reduce network contention.
+        setTimeout(() => {
+            const webpUrl = `https://i.ytimg.com/vi_webp/${this.videoId}/sddefault.webp`;
+            const img = new Image();
+            img.fetchPriority = 'low'; // low priority to reduce network contention
+            img.referrerpolicy = 'origin'; // Not 100% sure it's needed, but https://github.com/ampproject/amphtml/pull/3940
+            img.src = webpUrl;
+            img.onload = e => {
+                // A pretty ugly hack since onerror won't fire on YouTube image 404. This is (probably) due to
+                // Youtube's style of returning data even with a 404 status. That data is a 120x90 placeholder image.
+                // … per "annoying yt 404 behavior" in the .md
+                const noAvailablePoster = e.target.naturalHeight == 90 && e.target.naturalWidth == 120;
+                if (noAvailablePoster) return;
+
+                this.style.backgroundImage = `url("${webpUrl}")`;
+            }
+        }, 100);
+    }
+}
+// Register custom element
+if (!customElements.get('lite-youtube')) {
+    customElements.define('lite-youtube', LiteYTEmbed);
+}
+
 
 /***/ }
 
@@ -159,12 +387,6 @@ eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpa
 /******/ 		};
 /******/ 	
 /******/ 		// Execute the module function
-/******/ 		if (!(moduleId in __webpack_modules__)) {
-/******/ 			delete __webpack_module_cache__[moduleId];
-/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
-/******/ 			e.code = 'MODULE_NOT_FOUND';
-/******/ 			throw e;
-/******/ 		}
 /******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
 /******/ 	
 /******/ 		// Return the exports of the module
@@ -185,9 +407,19 @@ eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpa
 /******/ 	/* webpack/runtime/define property getters */
 /******/ 	// define getter/value functions for harmony exports
 /******/ 	__webpack_require__.d = (exports, definition) => {
-/******/ 		for(var key in definition) {
-/******/ 			if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 				Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 		if(Array.isArray(definition)) {
+/******/ 			var i = 0;
+/******/ 			while(i < definition.length) {
+/******/ 				var key = definition[i++];
+/******/ 				var binding = definition[i++];
+/******/ 				var descriptor = { enumerable: true, [binding ? "get" : "value"]: binding || definition[i++] };
+/******/ 				if(!__webpack_require__.o(exports, key)) Object.defineProperty(exports, key, descriptor);
+/******/ 			}
+/******/ 		} else {
+/******/ 			for(var key in definition) {
+/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 				}
 /******/ 			}
 /******/ 		}
 /******/ 	};
@@ -195,17 +427,708 @@ eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpa
 /******/ 	/* webpack/runtime/hasOwnProperty shorthand */
 /******/ 	__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop));
 /******/ 	
-/******/ 	/* webpack/runtime/make namespace object */
-/******/ 	// define __esModule on exports
-/******/ 	__webpack_require__.r = (exports) => (Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } }));
-/******/ 	
 /************************************************************************/
-/******/ 	
-/******/ 	// startup
-/******/ 	// Load entry module and return exports
-/******/ 	// This entry module can't be inlined because the eval devtool is used.
-/******/ 	__webpack_require__("./src/assets/js/product.js");
-/******/ 	let __webpack_exports__ = __webpack_require__("./src/assets/js/products.js");
-/******/ 	
+let __webpack_exports__ = {};
+// This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
+(() => {
+"use strict";
+
+// EXTERNAL MODULE: ./node_modules/.pnpm/lite-youtube-embed@0.4.0/node_modules/lite-youtube-embed/src/lite-yt-embed.js
+var lite_yt_embed = __webpack_require__(514);
+// EXTERNAL MODULE: ./src/assets/js/base-page.js
+var base_page = __webpack_require__(503);
+// EXTERNAL MODULE: ./node_modules/.pnpm/fslightbox@3.8.0/node_modules/fslightbox/index.js
+var fslightbox = __webpack_require__(936);
+var fslightbox_default = /*#__PURE__*/__webpack_require__.n(fslightbox);
+;// ./src/assets/js/partials/image-zoom.js
+/**
+ * Create a magnifier glass for images zooming.
+ *
+ * @param imgID the id of the image to be zoomed
+ * @param zoom the zoom strength
+ * @returns void
+ */
+function zoom(imgID, zoom) {
+  /*do not create magnifier glass if no image id is passed:*/
+  if (!imgID) return;
+  var img, glass, w, h, bw;
+  img = document.getElementById(imgID);
+  /*create magnifier glass:*/
+  glass = document.createElement('DIV');
+  glass.setAttribute('class', 'img-magnifier-glass');
+  /*insert magnifier glass:*/
+  img.parentElement.insertBefore(glass, img);
+  /*set background properties for the magnifier glass:*/
+  glass.style.backgroundImage = "url('" + img.src + "')";
+  glass.style.backgroundRepeat = 'no-repeat';
+  glass.style.backgroundSize = img.width * zoom + 'px ' + img.height * zoom + 'px';
+  bw = 3;
+  w = glass.offsetWidth / 2;
+  h = glass.offsetHeight / 2;
+  /*execute a function when someone moves the magnifier glass over the image:*/
+  glass.addEventListener('mousemove', moveMagnifier);
+  img.addEventListener('mousemove', moveMagnifier);
+  /*and also for touch screens:*/
+  glass.addEventListener('touchmove', moveMagnifier);
+  img.addEventListener('touchmove', moveMagnifier);
+  function moveMagnifier(e) {
+    var pos, x, y;
+    /*prevent any other actions that may occur when moving over the image*/
+    e.preventDefault();
+    /*get the cursor's x and y positions:*/
+    pos = getCursorPos(e);
+    x = pos.x;
+    y = pos.y;
+    /*prevent the magnifier glass from being positioned outside the image:*/
+    if (x > img.width - w / zoom) {
+      x = img.width - w / zoom;
+    }
+    if (x < w / zoom) {
+      x = w / zoom;
+    }
+    if (y > img.height - h / zoom) {
+      y = img.height - h / zoom;
+    }
+    if (y < h / zoom) {
+      y = h / zoom;
+    }
+    /*set the position of the magnifier glass:*/
+    glass.style.left = x - w + 'px';
+    glass.style.top = y - h + 'px';
+    /*display what the magnifier glass "sees":*/
+    glass.style.backgroundPosition = '-' + (x * zoom - w + bw) + 'px -' + (y * zoom - h + bw) + 'px';
+  }
+  function getCursorPos(e) {
+    var a,
+      x = 0,
+      y = 0;
+    e = e || window.event;
+    /*get the x and y positions of the image:*/
+    a = img.getBoundingClientRect();
+    /*calculate the cursor's x and y coordinates, relative to the image:*/
+    x = e.pageX - a.left;
+    y = e.pageY - a.top;
+    /*consider any page scrolling:*/
+    x = x - window.pageXOffset;
+    y = y - window.pageYOffset;
+    return {
+      x: x,
+      y: y
+    };
+  }
+}
+;// ./src/assets/js/product.js
+
+
+
+window.fslightbox = (fslightbox_default());
+
+class Product extends base_page/* default */.A {
+  onReady() {
+    app.watchElements({
+      totalPrice: '.total-price',
+      productWeight: '.product-weight',
+      beforePrice: '.before-price',
+      startingPriceTitle: '.starting-price-title',
+      productSku: '.product-sku',
+      productBarcode: '.product-barcode'
+    });
+    this.initProductOptionValidations();
+    this.initNativeGallery();
+    if (imageZoom) {
+      // call the function when the page is ready
+      this.initImagesZooming();
+      // listen to screen resizing
+      window.addEventListener('resize', () => this.initImagesZooming());
+    }
+  }
+  initProductOptionValidations() {
+    document.querySelector('.product-form')?.addEventListener('change', function () {
+      // reportValidity() natively focuses/scrolls to the first empty required option mid-edit; read validity instead
+      const isComplete = Array.from(this.elements).every(el => !el.willValidate || el.validity.valid);
+      isComplete && salla.product.getPrice(new FormData(this));
+    });
+  }
+  initNativeGallery() {
+    const slider = document.querySelector('salla-slider.details-slider');
+    const images = JSON.parse(slider?.dataset.images || '[]');
+    if (!images.length) return;
+    // capture phase: fslightbox binds via anchor.onclick, stopPropagation keeps it from firing
+    slider.addEventListener('click', event => {
+      const link = event.target.closest('a[data-fslightbox]');
+      // swiper sets allowClick=false for the click that ends a swipe-drag
+      if (!link || slider.querySelector('.swiper')?.swiper?.allowClick === false) return;
+      if (!salla.mobile?.openGallery?.(images, images[+link.dataset.slidIndex])) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, {
+      capture: true
+    });
+  }
+  initImagesZooming() {
+    // skip if the screen is not desktop or if glass magnifier
+    // is already crated for the image before
+    const imageZoom = document.querySelector('.image-slider .magnify-wrapper.swiper-slide-active .img-magnifier-glass');
+    if (window.innerWidth < 1024 || imageZoom) return;
+    setTimeout(() => {
+      // set delay after the resizing is done, start creating the glass
+      // to create the glass in the proper position
+      const image = document.querySelector('.image-slider .swiper-slide-active img');
+      zoom(image?.id, 2);
+    }, 250);
+    document.querySelector('salla-slider.details-slider').addEventListener('slideChange', e => {
+      // set delay till the active class is ready
+      setTimeout(() => {
+        const imageZoom = document.querySelector('.image-slider .swiper-slide-active .img-magnifier-glass');
+
+        // if the zoom glass is already created skip
+        if (window.innerWidth < 1024 || imageZoom) return;
+        const image = document.querySelector('.image-slider .magnify-wrapper.swiper-slide-active img');
+        zoom(image?.id, 2);
+      }, 250);
+    });
+  }
+
+  /**
+   * Identifier rows (SKU / barcode) follow the selected variant. An empty value hides the whole
+   * row instead of leaving a labelled empty one, and a value shows it again - the parent product
+   * may have none while a variant does. `undefined` means the endpoint didn't send the field at
+   * all, so the row keeps whatever it is already showing.
+   *
+   * textContent, not innerHTML: identifiers are merchant-supplied and render as plain text
+   * exactly as recorded, so there is nothing to parse as markup.
+   */
+  updateIdentifier(elements, wrapperSelector, value) {
+    if (value === undefined) return;
+    elements?.forEach(el => {
+      el.textContent = value || '';
+    });
+    document.querySelectorAll(wrapperSelector).forEach(el => el.classList.toggle('hidden', !value));
+  }
+  registerEvents() {
+    salla.event.on('product::price.updated.failed', () => {
+      app.element('.price-wrapper').classList.add('hidden');
+      const outOfStock = app.element('.out-of-stock');
+      outOfStock.classList.remove('hidden');
+      outOfStock.classList.remove('scale-pulse');
+      void outOfStock.offsetWidth; // trigger reflow
+      outOfStock.classList.add('scale-pulse');
+    });
+    salla.product.event.onPriceUpdated(res => {
+      app.element('.out-of-stock').classList.add('hidden');
+      app.element('.price-wrapper').classList.remove('hidden');
+      let data = res.data,
+        is_on_sale = data.has_sale_price && data.regular_price > data.price;
+      app.startingPriceTitle?.classList.add('hidden');
+      app.productWeight.forEach(el => {
+        el.innerHTML = data.weight || '';
+      });
+      app.totalPrice.forEach(el => {
+        el.innerHTML = salla.money(data.price);
+      });
+      app.beforePrice.forEach(el => {
+        el.innerHTML = salla.money(data.regular_price);
+      });
+      this.updateIdentifier(app.productSku, '.product-sku-wrapper', data.sku);
+      this.updateIdentifier(app.productBarcode, '.product-barcode-wrapper', data.barcode);
+      app.toggleClassIf('.price_is_on_sale', 'showed', 'hidden', () => is_on_sale);
+      app.toggleClassIf('.starting-or-normal-price', 'hidden', 'showed', () => is_on_sale);
+      document.querySelectorAll('.total-price, .product-weight').forEach(el => {
+        el.classList.remove('scale-pulse');
+        void el.offsetWidth; // trigger reflow
+        el.classList.add('scale-pulse');
+      });
+    });
+    app.onClick('#btn-show-more', e => app.all('#more-content', div => {
+      e.target.classList.add('is-expanded');
+      div.style = `max-height:${div.scrollHeight}px`;
+    }) || e.target.remove());
+  }
+}
+Product.initiateWhenReady(['product.single']);
+})();
+
+// This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
+(() => {
+"use strict";
+
+// EXTERNAL MODULE: ./src/assets/js/base-page.js
+var products_base_page = __webpack_require__(503);
+;// ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/match-media-toggler/index.js
+/**
+ * Class for a match media toggler.
+ */
+var MmToggler = /** @class */ (function () {
+    /**
+     * Create the match media.
+     *
+     * @param {string} mediaquery Media query to use.
+     */
+    function MmToggler(mediaquery) {
+        var _this = this;
+        this.listener = function (evnt) {
+            (evnt.matches ? _this.matchFns : _this.unmatchFns).forEach(function (listener) {
+                listener();
+            });
+        };
+        this.toggler = window.matchMedia(mediaquery);
+        this.toggler.addListener(this.listener);
+        this.matchFns = [];
+        this.unmatchFns = [];
+    }
+    /**
+     * Add a function to the list,
+     * also fires the added function.
+     *
+     * @param {Function} match      Function to fire when the media query matches.
+     * @param {Function} unmatch    Function to fire when the media query does not match.
+     */
+    MmToggler.prototype.add = function (match, unmatch) {
+        this.matchFns.push(match);
+        this.unmatchFns.push(unmatch);
+        (this.toggler.matches ? match : unmatch)();
+    };
+    return MmToggler;
+}());
+/* harmony default export */ const match_media_toggler = (MmToggler);
+
+;// ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/helpers.js
+/**
+ * Convert a list to an array.
+ *
+ * @param 	{NodeList|HTMLCollection} list 	The list or collection to convert into an array.
+ * @return	{array}							The array.
+ */
+var r = function (list) {
+    return Array.prototype.slice.call(list);
+};
+/**
+ * Find elements in the given context.
+ *
+ * @param 	{string}		selector			The query selector to search for.
+ * @param 	{HTMLElement}	[context=document]	The context to search in.
+ * @return	{HTMLElement[]}						The found list of elements.
+ */
+var $ = function (selector, context) {
+    return r((context || document).querySelectorAll(selector));
+};
+
+;// ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/sliding-panels-navigation/index.js
+
+var prefix = 'mm-spn';
+/**
+ * Class for navigating in a mobile menu.
+ */
+var MmSlidingPanelsNavigation = /** @class */ (function () {
+    /**
+     * Class for navigating in a mobile menu.
+     *
+     * @param {HTMLElement} node            HTMLElement for the menu.
+     * @param {string}      title           The title for the menu.
+     * @param {string}      selectedClass   The class for selected listitems.
+     * @param {boolean}     slidingSubmenus Whether or not to use sliding submenus.
+     * @param {string}      theme           The color scheme for the menu.
+     */
+    function MmSlidingPanelsNavigation(node, title, selectedClass, slidingSubmenus, theme) {
+        this.node = node;
+        this.title = title;
+        this.slidingSubmenus = slidingSubmenus;
+        this.selectedClass = selectedClass;
+        //  Add classname.
+        this.node.classList.add(prefix);
+        this.node.classList.add(prefix + "--" + theme);
+        this.node.classList.add(prefix + "--" + (this.slidingSubmenus ? 'navbar' : 'vertical'));
+        this._setSelectedl();
+        this._initAnchors();
+    }
+    Object.defineProperty(MmSlidingPanelsNavigation.prototype, "prefix", {
+        /** Prefix for the class. */
+        get: function () {
+            return prefix;
+        },
+        enumerable: false,
+        configurable: true
+    });
+    /**
+     * Open the given panel.
+     *
+     * @param {HTMLElement} panel Panel to open.
+     */
+    MmSlidingPanelsNavigation.prototype.openPanel = function (panel) {
+        /** Parent LI for the panel.  */
+        var listitem = panel.parentElement;
+        //  Sliding submenus
+        if (this.slidingSubmenus) {
+            /** Title above the panel to open. */
+            var title_1 = panel.dataset.mmSpnTitle;
+            //  Opening the main level UL.
+            if (listitem === this.node) {
+                this.node.classList.add(prefix + "--main");
+            }
+            //  Opening a sub level UL.
+            else {
+                this.node.classList.remove(prefix + "--main");
+                //  Find title from parent LI.
+                if (!title_1) {
+                    r(listitem.children).forEach(function (child) {
+                        if (child.matches('a, span')) {
+                            title_1 = child.textContent;
+                        }
+                    });
+                }
+            }
+            //  Use the default title.
+            if (!title_1) {
+                title_1 = this.title;
+            }
+            //  Set the title.
+            this.node.dataset.mmSpnTitle = title_1;
+            //  Unset all panels from being opened and parent.
+            $("." + prefix + "--open", this.node).forEach(function (open) {
+                open.classList.remove(prefix + "--open");
+                open.classList.remove(prefix + "--parent");
+            });
+            //  Set the current panel as being opened.
+            panel.classList.add(prefix + "--open");
+            panel.classList.remove(prefix + "--parent");
+            //  Set all parent panels as being parent.
+            var parent_1 = panel.parentElement.closest('ul');
+            while (parent_1) {
+                parent_1.classList.add(prefix + "--open");
+                parent_1.classList.add(prefix + "--parent");
+                parent_1 = parent_1.parentElement.closest('ul');
+            }
+        }
+        //  Vertical submenus
+        else {
+            /** Whether or not the panel is currently opened. */
+            var isOpened = panel.matches("." + prefix + "--open");
+            //  Unset all panels from being opened and parent.
+            $("." + prefix + "--open", this.node).forEach(function (open) {
+                open.classList.remove(prefix + "--open");
+            });
+            //  Toggle the current panel.
+            panel.classList[isOpened ? 'remove' : 'add'](prefix + "--open");
+            //  Set all parent panels as being opened.
+            var parent_2 = panel.parentElement.closest('ul');
+            while (parent_2) {
+                parent_2.classList.add(prefix + "--open");
+                parent_2 = parent_2.parentElement.closest('ul');
+            }
+        }
+    };
+    /**
+     * Initiate the selected listitem / open the current panel.
+     */
+    MmSlidingPanelsNavigation.prototype._setSelectedl = function () {
+        /** All selected LIs. */
+        var listitems = $('.' + this.selectedClass, this.node);
+        /** The last selected LI. */
+        var listitem = listitems[listitems.length - 1];
+        /** The opened UL. */
+        var panel = null;
+        if (listitem) {
+            panel = listitem.closest('ul');
+        }
+        if (!panel) {
+            panel = this.node.querySelector('ul');
+        }
+        this.openPanel(panel);
+    };
+    /**
+     * Initialize the click event handlers.
+     */
+    MmSlidingPanelsNavigation.prototype._initAnchors = function () {
+        var _this = this;
+        /**
+         * Clicking an A in the menu: prevent bubbling up to the LI.
+         *
+         * @param   {HTMLElement}    target The clicked element.
+         * @return  {boolean}       handled Whether or not the event was handled.
+         */
+        var clickAnchor = function (target) {
+            if (target.matches('a')) {
+                return true;
+            }
+            return false;
+        };
+        /**
+         * Click a LI or SPAN in the menu: open its submenu (if present).
+         *
+         * @param   {HTMLElement}    target The clicked element.
+         * @return  {boolean}               Whether or not the event was handled.
+         */
+        var openSubmenu = function (target) {
+            /** Parent listitem for the submenu.  */
+            var listitem;
+            //  Find the parent listitem.
+            if (target.closest('span')) {
+                listitem = target.parentElement;
+            }
+            else if (target.closest('li')) {
+                listitem = target;
+            }
+            else {
+                listitem = false;
+            }
+            if (listitem) {
+                r(listitem.children).forEach(function (panel) {
+                    if (panel.matches('ul')) {
+                        _this.openPanel(panel);
+                    }
+                });
+                return true;
+            }
+            return false;
+        };
+        /**
+         * Click the menu (the navbar): close the last opened submenu.
+         *
+         * @param   {HTMLElement}    target The clicked element.
+         * @return  {boolean}               Whether or not the event was handled.
+         */
+        var closeSubmenu = function (target) {
+            /** The opened ULs. */
+            var panels = $("." + prefix + "--open", target);
+            /** The last opened UL. */
+            var panel = panels[panels.length - 1];
+            if (panel) {
+                /** The second to last opened UL. */
+                var parent_3 = panel.parentElement.closest('ul');
+                if (parent_3) {
+                    _this.openPanel(parent_3);
+                    return true;
+                }
+            }
+            return false;
+        };
+        this.node.addEventListener('click', function (evnt) {
+            var target = evnt.target;
+            var handled = false;
+            handled = handled || clickAnchor(target);
+            handled = handled || openSubmenu(target);
+            handled = handled || closeSubmenu(target);
+            if (handled) {
+                evnt.stopImmediatePropagation();
+            }
+        });
+    };
+    return MmSlidingPanelsNavigation;
+}());
+/* harmony default export */ const sliding_panels_navigation = (MmSlidingPanelsNavigation);
+
+;// ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/modules/offcanvas-drawer/index.js
+var offcanvas_drawer_prefix = 'mm-ocd';
+/**
+ * Class for off-canvas behavior.
+ */
+var MmOffCanvasDrawer = /** @class */ (function () {
+    /**
+     * Class for off-canvas drawer.
+     *
+     * @param {HTMLElement} [node]          The element to put in the drawer.
+     * @param {String}      [position=left] The position of the drawer, can be "left" or "right".
+     */
+    function MmOffCanvasDrawer(node, position) {
+        var _this = this;
+        if (node === void 0) { node = null; }
+        //  Create the wrapper.
+        this.wrapper = document.createElement('div');
+        this.wrapper.classList.add("" + offcanvas_drawer_prefix);
+        this.wrapper.classList.add(offcanvas_drawer_prefix + "--" + position);
+        //  Create the drawer.
+        this.content = document.createElement('div');
+        this.content.classList.add(offcanvas_drawer_prefix + "__content");
+        this.wrapper.append(this.content);
+        //  Create the backdrop.
+        this.backdrop = document.createElement('div');
+        this.backdrop.classList.add(offcanvas_drawer_prefix + "__backdrop");
+        this.wrapper.append(this.backdrop);
+        //  Add the nodes to the <body>.
+        document.body.append(this.wrapper);
+        if (node) {
+            this.content.append(node);
+        }
+        //  Click the backdrop.
+        var close = function (evnt) {
+            _this.close();
+            evnt.stopImmediatePropagation();
+        };
+        this.backdrop.addEventListener('touchstart', close, { passive: true });
+        this.backdrop.addEventListener('mousedown', close, { passive: true });
+    }
+    Object.defineProperty(MmOffCanvasDrawer.prototype, "prefix", {
+        /** Prefix for the class. */
+        get: function () {
+            return offcanvas_drawer_prefix;
+        },
+        enumerable: false,
+        configurable: true
+    });
+    /**
+     * Open the drawer.
+     */
+    MmOffCanvasDrawer.prototype.open = function () {
+        this.wrapper.classList.add(offcanvas_drawer_prefix + "--open");
+        document.body.classList.add(offcanvas_drawer_prefix + "-opened");
+    };
+    /**
+     * Close the drawer.
+     */
+    MmOffCanvasDrawer.prototype.close = function () {
+        this.wrapper.classList.remove(offcanvas_drawer_prefix + "--open");
+        document.body.classList.remove(offcanvas_drawer_prefix + "-opened");
+    };
+    return MmOffCanvasDrawer;
+}());
+/* harmony default export */ const offcanvas_drawer = (MmOffCanvasDrawer);
+
+;// ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/esm/core/index.js
+
+
+
+/**
+ * Class for a lightweight mobile menu.
+ */
+var MmenuLight = /** @class */ (function () {
+    /**
+     * Create a lightweight mobile menu.
+     *
+     * @param {HTMLElement} menu                HTML element for the menu.
+     * @param {string}      [mediaQuery='all']  Media queury to match for the menu.
+     */
+    function MmenuLight(menu, mediaQuery) {
+        if (mediaQuery === void 0) { mediaQuery = 'all'; }
+        //  Store the menu node.
+        this.menu = menu;
+        //  Create the toggler instance.
+        this.toggler = new match_media_toggler(mediaQuery);
+    }
+    /**
+     * Add navigation for the menu.
+     *
+     * @param {object} options Options for the navigation.
+     */
+    MmenuLight.prototype.navigation = function (options) {
+        var _this = this;
+        //  Only needs to be done ones.
+        if (!this.navigator) {
+            options = options || {};
+            var _a = options.title, title = _a === void 0 ? 'Menu' : _a, _b = options.selectedClass, selectedClass = _b === void 0 ? 'Selected' : _b, _c = options.slidingSubmenus, slidingSubmenus = _c === void 0 ? true : _c, _d = options.theme, theme = _d === void 0 ? 'light' : _d;
+            this.navigator = new sliding_panels_navigation(this.menu, title, selectedClass, slidingSubmenus, theme);
+            //  En-/disable
+            this.toggler.add(function () { return _this.menu.classList.add(_this.navigator.prefix); }, function () { return _this.menu.classList.remove(_this.navigator.prefix); });
+        }
+        return this.navigator;
+    };
+    /**
+     * Add off-canvas behavior to the menu.
+     *
+     * @param {object} options Options for the off-canvas drawer.
+     */
+    MmenuLight.prototype.offcanvas = function (options) {
+        var _this = this;
+        //  Only needs to be done ones.
+        if (!this.drawer) {
+            options = options || {};
+            var _a = options.position, position = _a === void 0 ? 'left' : _a;
+            this.drawer = new offcanvas_drawer(null, position);
+            /** Original location in the DOM for the menu. */
+            var orgLocation_1 = document.createComment('original menu location');
+            this.menu.after(orgLocation_1);
+            //  En-/disable
+            this.toggler.add(function () {
+                // Move the menu to the drawer.
+                _this.drawer.content.append(_this.menu);
+            }, function () {
+                // Close the drawer.
+                _this.drawer.close();
+                // Move the menu to the original position.
+                orgLocation_1.after(_this.menu);
+            });
+        }
+        return this.drawer;
+    };
+    return MmenuLight;
+}());
+/* harmony default export */ const core = (MmenuLight);
+
+;// ./node_modules/.pnpm/mmenu-light@3.2.2/node_modules/mmenu-light/src/mmenu-light.js
+/*!
+ * Mmenu Light
+ * mmenujs.com/mmenu-light
+ *
+ * Copyright (c) Fred Heusschen
+ * www.frebsite.nl
+ *
+ * License: CC-BY-4.0
+ * http://creativecommons.org/licenses/by/4.0/
+ */
+
+//	The module
+
+
+//  Export module
+/* harmony default export */ const mmenu_light = (core);
+
+//	Global namespace
+window.MmenuLight = core;
+
+;// ./src/assets/js/products.js
+
+
+class Products extends products_base_page/* default */.A {
+  onReady() {
+    let productsList = app.element('salla-products-list'),
+      urlParams = new URLSearchParams(window.location.search);
+
+    // Set Sort
+    if (urlParams.has('sort')) {
+      app.element('#product-filter').value = urlParams.get('sort');
+    }
+
+    // Sort Products
+    app.on('change', '#product-filter', async event => {
+      window.history.replaceState(null, null, salla.helpers.addParamToUrl('sort', event.currentTarget.value));
+      productsList.sortBy = event.currentTarget.value;
+      await productsList.reload();
+      productsList.setAttribute('filters', `{"sort": "${event.currentTarget.value}"}`);
+    });
+    salla.event.on('salla-products-list::products.fetched', res => {
+      res.title && (app.element('#page-main-title').innerHTML = res.title);
+    });
+    this.initiateMobileMenu();
+  }
+  initiateMobileMenu() {
+    let filters = app.element("#filters-menu"),
+      trigger = app.element("a[href='#filters-menu']"),
+      close = app.element("button.close-filters");
+    if (!filters) {
+      return;
+    }
+    filters = new mmenu_light(filters, "(max-width: 1024px)", "( slidingSubmenus: false)");
+    const drawer = filters.offcanvas({
+      position: salla.config.get('theme.is_rtl') ? "right" : 'left'
+    });
+    trigger.addEventListener('click', event => {
+      document.body.classList.add('filters-opened');
+      event.preventDefault() || drawer.close() || drawer.open();
+    });
+    close.addEventListener('click', event => {
+      document.body.classList.remove('filters-opened');
+      event.preventDefault() || drawer.close();
+    });
+    salla.event.on('salla-filters::changed', filters => {
+      if (!Object.entries(filters).length) {
+        return;
+      }
+      document.body.classList.remove('filters-opened');
+      drawer.close();
+    });
+  }
+}
+Products.initiateWhenReady(['product.index', 'product.index.latest', 'product.index.offers', 'product.index.search', 'product.index.tag']);
+})();
+
 /******/ })()
 ;

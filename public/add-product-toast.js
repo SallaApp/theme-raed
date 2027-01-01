@@ -1,32 +1,200 @@
-/*
- * ATTENTION: The "eval" devtool has been used (maybe by default in mode: "development").
- * This devtool is neither made for production nor for readable output files.
- * It uses "eval()" calls to create a separate source file in the browser devtools.
- * If you are trying to read the output file, select a different devtool (https://webpack.js.org/configuration/devtool/)
- * or disable the default devtool with "devtool: false".
- * If you are looking for production-ready output files, see mode: "production" (https://webpack.js.org/configuration/mode/).
- */
 /******/ (() => { // webpackBootstrap
-/******/ 	var __webpack_modules__ = ({
-
-/***/ "./src/assets/js/partials/add-product-toast.js"
-/*!*****************************************************!*\
-  !*** ./src/assets/js/partials/add-product-toast.js ***!
-  \*****************************************************/
-() {
-
-eval("{class AddToCartToast extends HTMLElement {\n  constructor() {\n    super();\n    this.classList.add(\"s-add-product-toast\");\n    this.isVisible = false;\n    this.progressInterval = null;\n    this.remainingTime = 0;\n    this.isPaused = false;\n    this.duration = 5000;\n  }\n  connectedCallback() {\n    if (window.app?.status === \"ready\") {\n      this.init();\n    } else {\n      document.addEventListener(\"theme::ready\", () => this.init());\n    }\n  }\n  disconnectedCallback() {\n    this.clearTimers();\n  }\n  init() {\n    salla.lang.onLoaded(() => {\n      salla.lang.addBulk({\n        \"pages.cart.added_to_cart\": {\n          ar: \"تمت الإضافة إلى سلة التسوق\",\n          en: \"Added to Cart\"\n        },\n        \"pages.cart.view_cart\": {\n          ar: \"عرض السلة\",\n          en: \"View Cart\"\n        }\n      });\n      this.successMessage = salla.lang.get(\"pages.cart.added_to_cart\");\n      this.viewCartText = salla.lang.get(\"pages.cart.view_cart\");\n      this.checkoutText = salla.lang.get(\"pages.cart.complete_order\");\n      this.showMoreText = salla.lang.get(\"pages.checkout.show_more\");\n    });\n    this.cartUrl = salla.url.get(\"cart\");\n    this.checkIconUrl = salla.url.asset(\"images/check.svg\");\n    salla.event.on(\"Product Added\", data => this.handleProductAdded(data));\n    this.render();\n  }\n  async handleProductAdded(analyticsData) {\n    try {\n      const items = analyticsData || [];\n      if (!items.length) return;\n      const cartItemId = items[0].cart_item_id;\n      if (!cartItemId) return;\n      const cartResponse = await salla.cart.api.details(null, [\"options\"]);\n      if (!cartResponse?.data?.cart?.items) return;\n      const cartItem = cartResponse.data.cart.items.find(item => item.id === cartItemId);\n      if (!cartItem) return;\n      this.open({\n        id: cartItem.product_id,\n        name: cartItem.product_name,\n        image: cartItem.product_image,\n        price: cartItem.total,\n        originalPrice: cartItem.original_price * cartItem.quantity,\n        hasDiscount: cartItem.has_discount,\n        isOnSale: cartItem.is_on_sale,\n        quantity: cartItem.quantity,\n        url: cartItem.url,\n        options: this.extractOptions(cartItem.options)\n      });\n    } catch (error) {\n      salla.log(\"Error processing product added event:\", error);\n    }\n  }\n  extractOptions(options) {\n    if (!options?.length) return [];\n    return options.reduce((result, option) => {\n      if (option.type === \"splitter\") return result;\n      if (option.details?.length) {\n        const selected = option.type === \"multiple-options\" ? option.details.filter(d => d.is_selected) : [option.details.find(d => d.is_selected)];\n        if (selected[0]) {\n          result.push({\n            name: option.name,\n            value: selected.map(d => d.name).join(\", \")\n          });\n        }\n      } else if (option.value) {\n        const hideValue = [\"image\", \"file\", \"map\"].includes(option.type);\n        result.push({\n          name: option.name,\n          value: option.value,\n          hideValue\n        });\n      }\n      return result;\n    }, []);\n  }\n  open(productData) {\n    this.product = productData;\n    this.progressPercent = 100;\n    this.isVisible = true;\n    this.updateDOM();\n    requestAnimationFrame(() => {\n      this.classList.add(\"s-add-product-toast--visible\");\n    });\n    this.startAutoHideTimer();\n  }\n  close() {\n    this.clearTimers();\n    this.classList.remove(\"s-add-product-toast--visible\");\n    setTimeout(() => {\n      this.isVisible = false;\n      this.product = null;\n      this.updateDOM();\n    }, 300);\n  }\n  startAutoHideTimer() {\n    this.clearTimers();\n    this.isPaused = false;\n    this.remainingTime = this.duration;\n    this.progressPercent = 100;\n    const updateInterval = 50;\n    this.progressInterval = setInterval(() => {\n      if (this.isPaused) return;\n      this.remainingTime = Math.max(0, this.remainingTime - updateInterval);\n      this.progressPercent = this.remainingTime / this.duration * 100;\n      const progressBar = this.querySelector(\".s-add-product-toast__progress-bar\");\n      if (progressBar) progressBar.style.width = `${this.progressPercent}%`;\n      if (this.remainingTime \u003c= 0) this.close();\n    }, updateInterval);\n  }\n  clearTimers() {\n    if (this.progressInterval) {\n      clearInterval(this.progressInterval);\n      this.progressInterval = null;\n    }\n  }\n  escapeHTML(str = \"\") {\n    return String(str).replace(/&/g, \"&amp;\").replace(/\"/g, \"&quot;\").replace(/'/g, \"&#39;\").replace(/\u003c/g, \"&lt;\").replace(/>/g, \"&gt;\");\n  }\n  updateDOM() {\n    if (!this.isVisible || !this.product) {\n      this.innerHTML = \"\";\n      return;\n    }\n    const options = this.product.options || [];\n    const visibleOptions = options.slice(0, 3);\n    const showMoreButton = options.length > 3;\n    const price = salla.money(this.product.price);\n    const originalPrice = salla.money(this.product.originalPrice);\n    this.setAttribute(\"onmouseenter\", \"this.isPaused=true\");\n    this.setAttribute(\"onmouseleave\", \"this.isPaused=false\");\n    this.innerHTML = `\n      \u003cdiv class=\"s-add-product-toast__progress\">\n        \u003cdiv class=\"s-add-product-toast__progress-bar\" style=\"width:${this.progressPercent}%\">\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"s-add-product-toast__header\">\n        \u003cdiv class=\"s-add-product-toast__header-content\">\n          \u003cimg src=\"${this.checkIconUrl}\" alt=\"Success\" width=\"16\" height=\"16\" class=\"s-add-product-toast__icon\" />\n          \u003cspan class=\"s-add-product-toast__title\">${this.successMessage}\u003c/span>\n        \u003c/div>\n        \u003cbutton type=\"button\" class=\"s-add-product-toast__close\" aria-label=\"Close\">\u003ci class=\"sicon-cancel\">\u003c/i>\u003c/button>\n      \u003c/div>\n      \u003cdiv class=\"s-add-product-toast__divider\">\u003c/div>\n      \u003cdiv class=\"s-add-product-toast__body\">\n        \u003ca href=\"${this.product.url}\" class=\"s-add-product-toast__image\">\n          \u003cimg src=\"${this.product.image}\" alt=\"${this.escapeHTML(this.product.name)}\" loading=\"lazy\" />\n        \u003c/a>\n        \u003cdiv class=\"s-add-product-toast__details\">\n          \u003ca href=\"${this.product.url}\" class=\"s-add-product-toast__name\">${this.escapeHTML(this.product.name)}\u003c/a>\n          ${visibleOptions.length ? `\n            \u003cdiv class=\"s-add-product-toast__options\">\n              ${visibleOptions.map(opt => opt.hideValue ? `\u003cspan>${this.escapeHTML(opt.name)}\u003c/span>` : `\u003cspan>${this.escapeHTML(opt.name)}: ${this.escapeHTML(opt.value)}\u003c/span>`).join(\"\")}\n              ${showMoreButton ? `\u003ca href=\"${this.cartUrl}\" class=\"s-add-product-toast__show-more\">${this.showMoreText}\u003c/a>` : \"\"}\n            \u003c/div>\n          ` : \"\"}\n        \u003c/div>\n        \u003cdiv class=\"s-add-product-toast__price\">\n          ${this.product.hasDiscount || this.product.isOnSale ? `\u003cdiv class=\"s-add-product-toast__price-sale\">${price}\u003c/div>\u003cdiv class=\"s-add-product-toast__price-original\">${originalPrice}\u003c/div>` : `\u003cdiv>${price}\u003c/div>`}\n        \u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"s-add-product-toast__actions\">\n        \u003csalla-button id=\"toast-submit\" loader-position=\"center\" width=\"wide\" color=\"primary\" fill=\"solid\">\n          \u003cspan>${this.checkoutText}\u003c/span>\n          \u003csvg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\">\u003cpath d=\"M2 12C2 8.46252 2 6.69377 3.0528 5.5129C3.22119 5.32403 3.40678 5.14935 3.60746 4.99087C4.86213 4 6.74142 4 10.5 4H13.5C17.2586 4 19.1379 4 20.3925 4.99087C20.5932 5.14935 20.7788 5.32403 20.9472 5.5129C22 6.69377 22 8.46252 22 12C22 15.5375 22 17.3062 20.9472 18.4871C20.7788 18.676 20.5932 18.8506 20.3925 19.0091C19.1379 20 17.2586 20 13.5 20H10.5C6.74142 20 4.86213 20 3.60746 19.0091C3.40678 18.8506 3.22119 18.676 3.0528 18.4871C2 17.3062 2 15.5375 2 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"M10 16H11.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-miterlimit=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"M14.5 16L18 16\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-miterlimit=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"M2 9H22\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n        \u003c/salla-button>\n        \u003csalla-button href=\"${this.cartUrl}\" fill=\"outline\" width=\"wide\" color=\"gray\">\n          \u003cspan>${this.viewCartText}\u003c/span>\n          \u003csvg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\">\u003cpath d=\"M3.06164 14.4413L3.42688 12.2985C3.85856 9.76583 4.0744 8.49951 4.92914 7.74975C5.78389 7 7.01171 7 9.46734 7H14.5327C16.9883 7 18.2161 7 19.0709 7.74975C19.9256 8.49951 20.1414 9.76583 20.5731 12.2985L20.9384 14.4413C21.5357 17.946 21.8344 19.6983 20.9147 20.8491C19.995 22 18.2959 22 14.8979 22H9.1021C5.70406 22 4.00504 22 3.08533 20.8491C2.16562 19.6983 2.4643 17.946 3.06164 14.4413Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/>\u003cpath d=\"M7.5 9L7.71501 5.98983C7.87559 3.74176 9.7462 2 12 2C14.2538 2 16.1244 3.74176 16.285 5.98983L16.5 9\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\u003c/svg>\n        \u003c/salla-button>\n      \u003c/div>\n    `;\n    this.querySelector(\".s-add-product-toast__close\").addEventListener(\"click\", () => this.close());\n    this.querySelector(\"#toast-submit\").addEventListener(\"click\", () => {\n      salla.cart.submit();\n      this.close();\n    });\n  }\n  render() {\n    this.innerHTML = \"\";\n  }\n}\ncustomElements.define(\"salla-add-product-toast\", AddToCartToast);\n\n//# sourceURL=webpack://theme-raed/./src/assets/js/partials/add-product-toast.js?\n}");
-
-/***/ }
-
-/******/ 	});
-/************************************************************************/
-/******/ 	
-/******/ 	// startup
-/******/ 	// Load entry module and return exports
-/******/ 	// This entry module can't be inlined because the eval devtool is used.
-/******/ 	let __webpack_exports__ = {};
-/******/ 	__webpack_modules__["./src/assets/js/partials/add-product-toast.js"]();
-/******/ 	
+class AddToCartToast extends HTMLElement {
+  constructor() {
+    super();
+    this.classList.add("s-add-product-toast");
+    this.isVisible = false;
+    this.progressInterval = null;
+    this.remainingTime = 0;
+    this.isPaused = false;
+    this.duration = 5000;
+  }
+  connectedCallback() {
+    if (window.app?.status === "ready") {
+      this.init();
+    } else {
+      document.addEventListener("theme::ready", () => this.init());
+    }
+  }
+  disconnectedCallback() {
+    this.clearTimers();
+  }
+  init() {
+    salla.lang.onLoaded(() => {
+      salla.lang.addBulk({
+        "pages.cart.added_to_cart": {
+          ar: "تمت الإضافة إلى سلة التسوق",
+          en: "Added to Cart"
+        },
+        "pages.cart.view_cart": {
+          ar: "عرض السلة",
+          en: "View Cart"
+        }
+      });
+      this.successMessage = salla.lang.get("pages.cart.added_to_cart");
+      this.viewCartText = salla.lang.get("pages.cart.view_cart");
+      this.checkoutText = salla.lang.get("pages.cart.complete_order");
+      this.showMoreText = salla.lang.get("pages.checkout.show_more");
+    });
+    this.cartUrl = salla.url.get("cart");
+    this.checkIconUrl = salla.url.asset("images/check.svg");
+    salla.event.on("Product Added", data => this.handleProductAdded(data));
+    this.render();
+  }
+  async handleProductAdded(analyticsData) {
+    try {
+      const items = analyticsData || [];
+      if (!items.length) return;
+      const cartItemId = items[0].cart_item_id;
+      if (!cartItemId) return;
+      const cartResponse = await salla.cart.api.details(null, ["options"]);
+      if (!cartResponse?.data?.cart?.items) return;
+      const cartItem = cartResponse.data.cart.items.find(item => item.id === cartItemId);
+      if (!cartItem) return;
+      this.open({
+        id: cartItem.product_id,
+        name: cartItem.product_name,
+        image: cartItem.product_image,
+        price: cartItem.total,
+        originalPrice: cartItem.original_price * cartItem.quantity,
+        hasDiscount: cartItem.has_discount,
+        isOnSale: cartItem.is_on_sale,
+        quantity: cartItem.quantity,
+        url: cartItem.url,
+        options: this.extractOptions(cartItem.options)
+      });
+    } catch (error) {
+      salla.log("Error processing product added event:", error);
+    }
+  }
+  extractOptions(options) {
+    if (!options?.length) return [];
+    return options.reduce((result, option) => {
+      if (option.type === "splitter") return result;
+      if (option.details?.length) {
+        const selected = option.type === "multiple-options" ? option.details.filter(d => d.is_selected) : [option.details.find(d => d.is_selected)];
+        if (selected[0]) {
+          result.push({
+            name: option.name,
+            value: selected.map(d => d.name).join(", ")
+          });
+        }
+      } else if (option.value) {
+        const hideValue = ["image", "file", "map"].includes(option.type);
+        result.push({
+          name: option.name,
+          value: option.value,
+          hideValue
+        });
+      }
+      return result;
+    }, []);
+  }
+  open(productData) {
+    this.product = productData;
+    this.progressPercent = 100;
+    this.isVisible = true;
+    this.updateDOM();
+    requestAnimationFrame(() => {
+      this.classList.add("s-add-product-toast--visible");
+    });
+    this.startAutoHideTimer();
+  }
+  close() {
+    this.clearTimers();
+    this.classList.remove("s-add-product-toast--visible");
+    setTimeout(() => {
+      this.isVisible = false;
+      this.product = null;
+      this.updateDOM();
+    }, 300);
+  }
+  startAutoHideTimer() {
+    this.clearTimers();
+    this.isPaused = false;
+    this.remainingTime = this.duration;
+    this.progressPercent = 100;
+    const updateInterval = 50;
+    this.progressInterval = setInterval(() => {
+      if (this.isPaused) return;
+      this.remainingTime = Math.max(0, this.remainingTime - updateInterval);
+      this.progressPercent = this.remainingTime / this.duration * 100;
+      const progressBar = this.querySelector(".s-add-product-toast__progress-bar");
+      if (progressBar) progressBar.style.width = `${this.progressPercent}%`;
+      if (this.remainingTime <= 0) this.close();
+    }, updateInterval);
+  }
+  clearTimers() {
+    if (this.progressInterval) {
+      clearInterval(this.progressInterval);
+      this.progressInterval = null;
+    }
+  }
+  escapeHTML(str = "") {
+    return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  updateDOM() {
+    if (!this.isVisible || !this.product) {
+      this.innerHTML = "";
+      return;
+    }
+    const options = this.product.options || [];
+    const visibleOptions = options.slice(0, 3);
+    const showMoreButton = options.length > 3;
+    const price = salla.money(this.product.price);
+    const originalPrice = salla.money(this.product.originalPrice);
+    this.setAttribute("onmouseenter", "this.isPaused=true");
+    this.setAttribute("onmouseleave", "this.isPaused=false");
+    this.innerHTML = `
+      <div class="s-add-product-toast__progress">
+        <div class="s-add-product-toast__progress-bar" style="width:${this.progressPercent}%"></div>
+      </div>
+      <div class="s-add-product-toast__header">
+        <div class="s-add-product-toast__header-content">
+          <img src="${this.checkIconUrl}" alt="Success" width="16" height="16" class="s-add-product-toast__icon" />
+          <span class="s-add-product-toast__title">${this.successMessage}</span>
+        </div>
+        <button type="button" class="s-add-product-toast__close" aria-label="Close"><i class="sicon-cancel"></i></button>
+      </div>
+      <div class="s-add-product-toast__divider"></div>
+      <div class="s-add-product-toast__body">
+        <a href="${this.product.url}" class="s-add-product-toast__image">
+          <img src="${this.product.image}" alt="${this.escapeHTML(this.product.name)}" loading="lazy" />
+        </a>
+        <div class="s-add-product-toast__details">
+          <a href="${this.product.url}" class="s-add-product-toast__name">${this.escapeHTML(this.product.name)}</a>
+          ${visibleOptions.length ? `
+            <div class="s-add-product-toast__options">
+              ${visibleOptions.map(opt => opt.hideValue ? `<span>${this.escapeHTML(opt.name)}</span>` : `<span>${this.escapeHTML(opt.name)}: ${this.escapeHTML(opt.value)}</span>`).join("")}
+              ${showMoreButton ? `<a href="${this.cartUrl}" class="s-add-product-toast__show-more">${this.showMoreText}</a>` : ""}
+            </div>
+          ` : ""}
+        </div>
+        <div class="s-add-product-toast__price">
+          ${this.product.hasDiscount || this.product.isOnSale ? `<div class="s-add-product-toast__price-sale">${price}</div><div class="s-add-product-toast__price-original">${originalPrice}</div>` : `<div>${price}</div>`}
+        </div>
+      </div>
+      <div class="s-add-product-toast__actions">
+        <salla-button id="toast-submit" loader-position="center" width="wide" color="primary" fill="solid">
+          <span>${this.checkoutText}</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M2 12C2 8.46252 2 6.69377 3.0528 5.5129C3.22119 5.32403 3.40678 5.14935 3.60746 4.99087C4.86213 4 6.74142 4 10.5 4H13.5C17.2586 4 19.1379 4 20.3925 4.99087C20.5932 5.14935 20.7788 5.32403 20.9472 5.5129C22 6.69377 22 8.46252 22 12C22 15.5375 22 17.3062 20.9472 18.4871C20.7788 18.676 20.5932 18.8506 20.3925 19.0091C19.1379 20 17.2586 20 13.5 20H10.5C6.74142 20 4.86213 20 3.60746 19.0091C3.40678 18.8506 3.22119 18.676 3.0528 18.4871C2 17.3062 2 15.5375 2 12Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 16H11.5" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 16L18 16" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 9H22" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </salla-button>
+        <salla-button href="${this.cartUrl}" fill="outline" width="wide" color="gray">
+          <span>${this.viewCartText}</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3.06164 14.4413L3.42688 12.2985C3.85856 9.76583 4.0744 8.49951 4.92914 7.74975C5.78389 7 7.01171 7 9.46734 7H14.5327C16.9883 7 18.2161 7 19.0709 7.74975C19.9256 8.49951 20.1414 9.76583 20.5731 12.2985L20.9384 14.4413C21.5357 17.946 21.8344 19.6983 20.9147 20.8491C19.995 22 18.2959 22 14.8979 22H9.1021C5.70406 22 4.00504 22 3.08533 20.8491C2.16562 19.6983 2.4643 17.946 3.06164 14.4413Z" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 9L7.71501 5.98983C7.87559 3.74176 9.7462 2 12 2C14.2538 2 16.1244 3.74176 16.285 5.98983L16.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </salla-button>
+      </div>
+    `;
+    this.querySelector(".s-add-product-toast__close").addEventListener("click", () => this.close());
+    this.querySelector("#toast-submit").addEventListener("click", () => {
+      salla.cart.submit();
+      this.close();
+    });
+  }
+  render() {
+    this.innerHTML = "";
+  }
+}
+customElements.define("salla-add-product-toast", AddToCartToast);
 /******/ })()
 ;
