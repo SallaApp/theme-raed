@@ -1,5 +1,7 @@
+/* eslint-env node */
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
+const MinimizerPlugin = require("minimizer-webpack-plugin");
 const ThemeWatcher = require('@salla.sa/twilight/watcher.js');
 const CopyPlugin = require('copy-webpack-plugin');
 const path = require('path');
@@ -64,7 +66,9 @@ module.exports = {
     ],
     optimization: {
         minimizer: [
-            `...`,
+            // webpack >=5.114's default JS minimizer extracts license comments into public/*.LICENSE.txt;
+            // declared explicitly only to keep them in-bundle as every previous release did
+            new MinimizerPlugin({ test: '\\.m?js(\\?.*)?$', extractComments: false }),
             new CssMinimizerPlugin(),
         ],
     },

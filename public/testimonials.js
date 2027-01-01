@@ -1,1 +1,59 @@
-(()=>{"use strict";class e{constructor(){}onReady(){}registerEvents(){}initiate(e){if(e&&!e.includes(salla.config.get("page.slug")))return app.log(`The Class For (${e.join(",")}) Skipped.`);this.onReady(),this.registerEvents(),app.log(`The Class For (${e?.join(",")||"*"}) Loaded🎉`)}}e.initiateWhenReady=function(e=null){"ready"===window.app?.status?(new this).initiate(e):document.addEventListener("theme::ready",()=>(new this).initiate(e))};const t=e;(class extends t{onReady(){let e=app.element("salla-comments"),t=new URLSearchParams(window.location.search);t.has("sort")&&(app.element("#testimonials-filter").value=t.get("sort")),app.on("change","#testimonials-filter",async t=>{window.history.replaceState(null,null,salla.helpers.addParamToUrl("sort",t.currentTarget.value)),e.sort=t.currentTarget.value,await e.reload(),e.setAttribute("sort",t.currentTarget.value)})}}).initiateWhenReady(["testimonials"])})();
+/******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
+
+;// ./src/assets/js/base-page.js
+class BasePage {
+  constructor() {}
+  onReady() {
+    //
+  }
+  registerEvents() {
+    //
+  }
+
+  /**
+   * To avoid loading unwanted classes, unless it's wanted page
+   * @param {null|string[]} allowedPages
+   * @return {*}
+   */
+  initiate(allowedPages) {
+    if (allowedPages && !allowedPages.includes(salla.config.get('page.slug'))) {
+      return app.log(`The Class For (${allowedPages.join(',')}) Skipped.`);
+    }
+    this.onReady();
+    this.registerEvents();
+    app.log(`The Class For (${allowedPages?.join(',') || '*'}) Loaded🎉`);
+  }
+}
+
+/**
+ * Because we merged multi classes into one file, there is no need to initiate all of them
+ */
+BasePage.initiateWhenReady = function (allowedPages = null) {
+  if (window.app?.status === 'ready') {
+    new this().initiate(allowedPages);
+  } else {
+    document.addEventListener('theme::ready', () => new this().initiate(allowedPages));
+  }
+};
+/* harmony default export */ const base_page = (BasePage);
+;// ./src/assets/js/testimonials.js
+
+class Testimonials extends base_page {
+  onReady() {
+    let commentsList = app.element('salla-comments');
+    let urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('sort')) {
+      app.element('#testimonials-filter').value = urlParams.get('sort');
+    }
+    app.on('change', '#testimonials-filter', async event => {
+      window.history.replaceState(null, null, salla.helpers.addParamToUrl('sort', event.currentTarget.value));
+      commentsList.sort = event.currentTarget.value;
+      await commentsList.reload();
+      commentsList.setAttribute('sort', event.currentTarget.value);
+    });
+  }
+}
+Testimonials.initiateWhenReady(['testimonials']);
+/******/ })()
+;
